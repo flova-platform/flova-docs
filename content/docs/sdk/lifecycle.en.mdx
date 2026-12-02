@@ -37,7 +37,7 @@ Console accepts a firmware release, checks its target and size, and sends it in
 a rollout to compatible devices. The firmware must provide the matching OTA
 capability and boot layout for that target.
 
-ESP32 universal images use the target's supported boot layout. ESP8266 OTA
+ESP32 firmware images use the target's supported boot layout. ESP8266 OTA
 uses staged copying and has no automatic rollback, so keep wired recovery
 available for a failed post-update boot.
 

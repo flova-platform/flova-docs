@@ -23,13 +23,14 @@ Device مناسب نباشد.
 
 Diagnosticهای Flova را می‌توان هنگام Compile فیلتر کرد:
 
-~~~ini
+```ini
 build_flags =
   -DFLOVA_LOGGING_ENABLED=1
   -DFLOVA_LOG_LEVEL=FLOVA_LOG_LEVEL_DEBUG
-~~~
+```
 
 Levelهای پشتیبانی‌شده <code>ERROR</code>، <code>WARN</code>،
+
 <code>INFO</code>، <code>DEBUG</code> و <code>TRACE</code> هستند. در Image
 Production می‌توانید Log Flova را خاموش کنید. Credential، Provisioning Token،
 Device Secret و Payload حساس کامل را هرگز Log نکنید.
@@ -44,7 +45,7 @@ Console یک Firmware Release می‌گیرد، Target و اندازهٔ Image �
 و آن را برای Deviceهای سازگار در یک Rollout می‌فرستد. Firmware باید OTA
 Capability و Boot Layout متناسب با همان Target را داشته باشد.
 
-Imageهای Universal در ESP32 از Boot Layout پشتیبانی‌شدهٔ Target استفاده
+Imageهای Firmware در ESP32 از Boot Layout پشتیبانی‌شدهٔ Target استفاده
 می‌کنند. OTA در ESP8266 از Staged Copy استفاده می‌کند و Rollback خودکار
 ندارد؛ برای Boot ناموفق پس از Update، مسیر Upload سیمی را نگه دارید.
 
@@ -117,6 +118,6 @@ Provisioning و Configuration را بررسی کنید.
 
 برای Log دستگاه در Production از <code>ERROR</code> یا <code>WARN</code>،
 برای Diagnostic کنترل‌شدهٔ میدانی از <code>INFO</code> و در توسعه از
+
 <code>DEBUG</code> یا <code>TRACE</code> استفاده کنید. Error Code محدود و
-Metadata Target را نگه دارید و اطلاعات ورود یا مادهٔ Provisioning را چاپ
-نکنید.
+Metadata Target را نگه دارید و اطلاعات ورود یا مادهٔ Provisioning را چاپ نکنید.

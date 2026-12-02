@@ -20,14 +20,14 @@ Console shows the secret only once. Store it in a secret manager or environment 
 
 Common scopes include:
 
-| Scope | Use |
-| --- | --- |
-| `devices:read` and `devices:write` | Read or manage devices |
-| `templates:read` and `templates:write` | Read or manage templates and mappings |
+| Scope                                                             | Use                                                      |
+| ----------------------------------------------------------------- | -------------------------------------------------------- |
+| `devices:read` and `devices:write`                                | Read or manage devices                                   |
+| `templates:read` and `templates:write`                            | Read or manage templates and datastreams                 |
 | `datastreams:read`, `datastreams:write`, and `datastreams:manage` | Read values, write values, or manage channel definitions |
-| `provisioning:read` and `provisioning:write` | Read or issue activation material |
-| `mqtt:manage` | Manage device MQTT connection data |
-| `flovaql:read` and `telemetry:read` | Run FlovaQL and read telemetry |
+| `provisioning:read` and `provisioning:write`                      | Read or issue activation material                        |
+| `mqtt:manage`                                                     | Manage device MQTT connection data                       |
+| `flovaql:read` and `telemetry:read`                               | Run FlovaQL and read telemetry                           |
 
 Revoke a key from the API keys page when the integration is retired, the secret may have leaked, or the owner changes. Create a replacement first when you need a zero downtime rotation.
 

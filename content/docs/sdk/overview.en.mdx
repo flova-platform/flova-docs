@@ -12,13 +12,12 @@ same datastream model works with the managed or explicitly composed Flova Link r
 
 ## Choose an integration model
 
-| Model | Use it when |
-| --- | --- |
-| Universal firmware | Flova should own provisioning, networking, hardware mappings, OTA, and restart behavior. |
-| Managed custom Arduino | Your application owns GPIO and sensors; the SDK owns setup and Wi-Fi. |
-| Application-owned networking | Your application supplies its network and setup services to `FlovaClient`. |
-| Linux device | A Raspberry Pi or Linux host runs the device process and its own service supervisor. |
-| Portable device | Your board supplies the SDK's link, storage, clock, and logger services. |
+| Model                        | Use it when                                                                          |
+| ---------------------------- | ------------------------------------------------------------------------------------ |
+| Arduino with managed Wi-Fi   | Your application owns GPIO and sensors; the SDK owns setup and Wi-Fi.                |
+| Application-owned networking | Your application supplies its network and setup services to `FlovaClient`.           |
+| Linux device                 | A Raspberry Pi or Linux host runs the device process and its own service supervisor. |
+| Portable device              | Your board supplies the SDK's link, storage, clock, and logger services.             |
 
 Start with [Quick start](../quickstart/) for an ESP32. Then read [Datastreams](../datastreams/)
 to connect application state to Console and Studio.
@@ -61,7 +60,7 @@ The device side usually has five layers:
 3. **The transport** carries bounded commands, reports, configuration, and
    presence to Flova.
 4. **The published template** defines the keys, value types, access rules,
-   mappings, settings, and limits that the device can use.
+   settings, and limits that the device can use.
 5. **Console and Studio** manage the template, device, dashboard, telemetry,
    automation, and firmware rollout.
 
@@ -84,10 +83,26 @@ accepted; check the report result and the resulting value in Console.
 ## Learn by building
 
 <Cards>
-  <Card title="1. Connect your first device" description="Flash Universal Firmware, activate an ESP32, and control an LED without writing an application." href="../quickstart/" />
-  <Card title="2. Write your first sketch" description="Send simulated temperature to Console and handle an LED command in your own C++ code." href="../first-sketch/" />
-  <Card title="3. Handle outages and reboots" description="Choose what to keep offline, what to restore on reboot, and how to handle command retries." href="../datastreams/" />
-  <Card title="4. Build an advanced integration" description="Choose the services your application owns and verify a Linux, Ethernet, or custom board integration." href="../advanced/" />
+  <Card
+    title="1. Connect your first device"
+    description="Upload the LED firmware example, activate an ESP32, and control it from a dashboard."
+    href="../quickstart/"
+  />
+  <Card
+    title="2. Write your first sketch"
+    description="Send simulated temperature to Console and handle an LED command in your own C++ code."
+    href="../first-sketch/"
+  />
+  <Card
+    title="3. Handle outages and reboots"
+    description="Choose what to keep offline, what to restore on reboot, and how to handle command retries."
+    href="../datastreams/"
+  />
+  <Card
+    title="4. Build an advanced integration"
+    description="Choose the services your application owns and verify a Linux, Ethernet, or custom board integration."
+    href="../advanced/"
+  />
 </Cards>
 
 Use the [API reference](../reference/) while coding. When you need a specific

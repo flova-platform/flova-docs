@@ -2,209 +2,29 @@
 title: "شروع سریع"
 description: "در چند مرحله یک دستگاهٔ سادهٔ ESP32 را با FlovaSDK بسازید و وصل کنید."
 ---
-import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
 
-`FLOVA_SETUP_PASSWORD` اختیاری است و مقدار پیش‌فرض آن `nullptr` است؛ بدون
-رمز، شبکهٔ راه‌اندازی باز خواهد بود. برای محافظت از راه‌اندازی، آن را پیش از
-include کردن SDK تعریف کنید یا رمز WPA اختصاصی هر دستگاه با طول ۸ تا ۶۳
-کاراکتر را به سازندهٔ universal بدهید. رمز را روی برچسب همان دستگاه درج کنید؛
-رمز مشترک برای انتشار مناسب نیست.
+یک Device Type بسازید، نمونهٔ Firmware را روی برد بریزید و LED را از داشبورد کنترل کنید.
 
-این سریع‌ترین مسیر برای راه‌اندازی یک دستگاهٔ Flovaست. یک قالب ESP32 می‌سازید،
-Universal Firmware را روی برد می‌ریزید، برد را راه‌اندازی می‌کنید و LED داخلی
-آن را از یک Dashboard منتشرشده تغییر می‌دهید.
+## ۱. ساخت Device Type
 
-به یک برد ESP32 با LED روی `GPIO2`، کابل USB داده، تلفن یا رایانهٔ متصل به Wi-Fi
-و یکی از PlatformIO یا Arduino IDE نیاز دارید. پیش از شروع یک فضای کاری در Flova
-بسازید.
+در [کنسول فلووا](https://console.flova.ir/) یک Device Type با نام **ESP32 LED** و روش راه‌اندازی Wi-Fi بسازید. یک Datastream از نوع **State** با کلید دقیق `led`، نوع **Boolean** و دسترسی **خواندن و نوشتن** اضافه کنید. نسخه را منتشر کنید. پایهٔ LED را Firmware کنترل می‌کند؛ قالب فقط قرارداد Datastream را تعریف می‌کند.
 
-## ۱. قالب دستگاه را بسازید
+## ۲. آپلود Firmware
 
-به [Console Flova](https://console.flova.ir/) بروید، یک نوع دستگاه بسازید و نام آن
-را `ESP32 LED` بگذارید. روش راه‌اندازی را روی Wi-Fi بگذارید و یک Datastream با
-مشخصات زیر اضافه کنید:
+از برد ESP32 با LED فعال در سطح بالا روی `GPIO2` استفاده کنید یا LED را با مقاومت مناسب به پایه وصل کنید. برد را با کابل USB داده به رایانه متصل کنید.
 
-| فیلد | مقدار |
-| --- | --- |
-| نام | LED داخلی |
-| کلید فنی | `LED` |
-| نوع مقدار | بولی |
-| دسترسی | خواندن و نوشتن |
-| رفتار | خروجی دیجیتال |
-| پایهٔ سخت‌افزار | `GPIO2` |
-| سطح فعال | HIGH |
-| وضعیت اولیه و امن | خاموش |
+- **Flova IDE:** نمونهٔ **LED starter · ESP32** را انتخاب، Build و Upload کنید. برای ESP8266 نمونهٔ **LED starter · ESP8266** را بردارید.
+- **Arduino IDE:** پس از [نصب FlovaSDK](../install/)، از **File → Examples → FlovaSDK → Basic** نمونه را باز کنید و روی برد آپلود کنید.
+- **PlatformIO:** طبق [راهنمای نصب](../install/) پروژه را بسازید و [نمونهٔ ESP32](https://github.com/flova-platform/flova-sdk/blob/main/examples/firmware/src/main.cpp) یا [نمونهٔ ESP8266](https://github.com/flova-platform/flova-sdk/blob/main/examples/firmware/src/main-esp8266.cpp) را در `src/main.cpp` قرار دهید.
 
-کلید فنی را دقیقاً `LED` وارد کنید. پیش از ساخت دستگاه، نسخهٔ نوع دستگاه را
-منتشر کنید.
+کلاس `FlovaEsp32` یا `FlovaEsp8266` راه‌اندازی Wi-Fi و اتصال را انجام می‌دهد. `FLOVA_ON_WRITE` کلید `led` را به خروجی برد وصل می‌کند. در نمونهٔ ESP8266، LED داخلی با سطح پایین روشن می‌شود. پایه و قطبیت برد را بررسی کنید. برای محصول نهایی، یک رمز WPA یکتای ۸ تا ۶۳ کاراکتری برای راه‌اندازی هر دستگاه تعیین کنید.
 
-## ۲. Universal Firmware را نصب و فلش کنید
+## ۳. راه‌اندازی دستگاه
 
-این راهنما برای سورس `0.5.0` است. اگر مدیر کتابخانه این نسخه را ندارد،
-روش نصب از سورس را در [راهنمای نصب](../install/) ببینید. برای Build و آپلود
-USB از مرورگر، نمونهٔ Universal ESP32 را در [Flova IDE](../ide/) انتخاب کنید.
+در کنسول از Device Type منتشرشده یک دستگاه بسازید و QR فعال‌سازی را باز کنید. در [وب‌اپ فلووا](https://pwa.flova.ir/) وارد شوید، **افزودن دستگاه** را انتخاب کنید و QR را اسکن کنید یا کد را دستی وارد کنید. طبق پیام برنامه به شبکهٔ `Flova-Setup-*` وصل شوید و مشخصات Wi-Fi را وارد کنید. به شبکهٔ معمولی برگردید و آنلاین بودن دستگاه را در کنسول بررسی کنید.
 
-ترکیب یونیورسال راه‌اندازی، اتصال دستگاه، نگاشت سخت‌افزار و چرخهٔ معمول
-Firmware را مدیریت می‌کند. ابزار خود را انتخاب کنید:
+## ۴. کنترل LED
 
-<Tabs items={['Arduino IDE', 'PlatformIO']} defaultIndex={0}>
-  <Tab>
+در [استودیو](https://studio.flova.ir/)، به داشبورد این Device Type یک Toggle اضافه کنید و آن را به `led` وصل کنید. داشبورد را منتشر کنید و Toggle را در وب‌اپ امتحان کنید. اگر LED روشن نشد، آنلاین بودن دستگاه، کلید `led` و پایه و قطبیت مدار را بررسی کنید.
 
-بستهٔ برد ESP32 را نصب کنید:
-
-۱. **Tools > Board > Boards Manager** را باز کنید.
-۲. `esp32` از Espressif Systems را جست‌وجو و نصب کنید.
-۳. از **Tools > Manage Libraries**، `FlovaSDK` را جست‌وجو و نصب کنید.
-۴. برد ESP32 خود را از **Tools > Board** انتخاب کنید.
-۵. درگاه Serial USB آن را از **Tools > Port** انتخاب کنید.
-
-یک برنامهٔ تازه بسازید و آن را با این کد جایگزین کنید:
-
-```cpp
-#include <Arduino.h>
-#include <FlovaSDK.h>
-
-FlovaUniversalEsp32 device;
-
-void setup() {
-  Serial.begin(115200);
-  device.begin();
-}
-
-void loop() {
-  device.run();
-}
-```
-
-روی **Upload** بزنید. Arduino IDE بستهٔ کامل Target انتخاب‌شده را می‌سازد و
-روی برد می‌نویسد.
-
-  </Tab>
-  <Tab>
-
-یک پروژه بسازید و SDK را اضافه کنید:
-
-```sh
-mkdir flova-esp32
-cd flova-esp32
-pio project init --board esp32dev
-```
-
-این محیط را به `platformio.ini` اضافه کنید:
-
-```ini
-[env:esp32dev]
-platform = espressif32
-board = esp32dev
-framework = arduino
-lib_deps = flova-platform/FlovaSDK@^0.5.0
-```
-
-فایل `src/main.cpp` را با این کد جایگزین کنید:
-
-```cpp
-#include <Arduino.h>
-#include <FlovaSDK.h>
-
-FlovaUniversalEsp32 device;
-
-void setup() {
-  Serial.begin(115200);
-  device.begin();
-}
-
-void loop() {
-  device.run();
-}
-```
-
-برد را وصل و بارگذاری کنید:
-
-```sh
-pio run -t upload
-pio device monitor -b 115200
-```
-
-اگر PlatformIO برد را پیدا نکرد، مقدار `upload_port` را در `platformio.ini` با
-درگاه Serialی که سیستم‌عامل به برد داده تنظیم کنید.
-
-  </Tab>
-</Tabs>
-
-## ۳. دستگاه را بسازید و راه‌اندازی کنید
-
-در [صفحهٔ دستگاه‌های Console](https://console.flova.ir/devices)، قالب `ESP32
-LED` را باز کنید، **افزودن دستگاه** را بزنید، نام وارد کنید و دستگاه را بسازید.
-Console یک QR code و کد فعال‌سازی دستی نشان می‌دهد.
-
-به [Web App Flova](https://pwa.flova.ir/) بروید، وارد شوید، **افزودن دستگاه**
-را بزنید و QR code را اسکن کنید. اگر دوربین در دسترس نیست، گزینهٔ فعال‌سازی
-دستی را انتخاب کنید.
-
-برد تازه شبکه‌ای با نامی شبیه `Flova-Setup-*` می‌سازد. وقتی Web App در حالت
-راه‌اندازی است:
-
-۱. تلفن یا رایانه را به `Flova-Setup-*` وصل کنید.
-۲. به Web App برگردید.
-۳. نام و رمز Wi-Fi معمول را وارد کنید.
-۴. فرم راه‌اندازی را بفرستید.
-۵. تلفن یا رایانه را دوباره به شبکهٔ معمول وصل کنید.
-
-برد نتیجه را ذخیره، راه‌اندازی دوباره و به Flova وصل می‌شود. در Console وضعیت آن باید از
-راه‌اندازی و sync به Online برسد.
-
-## ۴. LED را آزمایش کنید
-
-در [Studio](https://studio.flova.ir/) یک Dashboard برای قالب `ESP32 LED` بسازید.
-یک کلید دوحالته اضافه کنید، آن را به `LED داخلی` وصل کنید و Dashboard را منتشر
-کنید.
-
-دستگاه را در Web App Flova باز کنید و کلید دوحالته را تغییر دهید. LED باید
-همان تغییر را نشان دهد. اگر تغییر نکرد:
-
-- مطمئن شوید نسخهٔ نوع دستگاه منتشر شده است.
-- بررسی کنید Dashboard از همان قالب `ESP32 LED` استفاده می‌کند.
-- کلید فنی را دقیقاً `LED` بررسی کنید.
-- وضعیت و timeline دستگاه را در Console ببینید.
-- هنگام راه‌اندازی اولیه، مرورگر را به شبکهٔ راه‌اندازی متصل نگه دارید.
-
-## رفتن به Custom Firmware
-
-Universal Firmware برای اولین دستگاه و محصولی مناسب است که ترکیب کامل آن
-را Flova مدیریت می‌کند. اگر برنامه GPIO و حسگرها را کنترل می‌کند ولی
-راه‌اندازی و Wi-Fi همچنان با Flova است، از `FlovaEsp32` استفاده کنید.
-برای این نمونه، دیتاستریم Boolean قابل‌نوشتن با کلید دقیق `relay` منتشر کنید.
-
-```cpp
-#include <Arduino.h>
-#include <FlovaSDK.h>
-
-FlovaEsp32 device;
-auto relay = FLOVA_DATASTREAM(device, bool, "relay");
-
-void setRelay(bool enabled) {
-  digitalWrite(2, enabled ? HIGH : LOW);
-}
-
-void setup() {
-  pinMode(2, OUTPUT);
-  FLOVA_ON_WRITE(relay, setRelay);
-  device.begin();
-}
-
-void loop() {
-  device.run();
-}
-```
-
-برای ادامه، [Datastreamها](../datastreams/)، [Provisioning](../provisioning/) و
-[Transportها](../transports/) را بخوانید.
-
-دستگاه تازه را با همان فرایند راه‌اندازی Flova در بالا فعال کنید. اگر برنامه
-شبکه یا کانال راه‌اندازی را خودش مدیریت می‌کند، به‌جای این کلاس از ترکیب
-صریح `FlovaClient` در [Firmware پیشرفته](../advanced/) استفاده کنید.
-
-در [مرجع API](../reference/) کاربرد توابع `FLOVA_*`، تفاوت نوشتن و گزارش،
-و روش بررسی نتیجه توضیح داده شده است.
-
-<Card title="گام بعد: اولین اسکچ سفارشی" description="دمای شبیه‌سازی‌شده را گزارش کنید و فرمان LED را در یک پروژهٔ ESP32 پردازش کنید." href="../first-sketch/" />
+ادامه: [اولین اسکچ](../first-sketch/) و [راهنمای راه‌اندازی](../provisioning/).

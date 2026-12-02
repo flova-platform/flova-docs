@@ -5,14 +5,13 @@ description: "Choose a Flova Link integration and diagnose connection or deliver
 
 ## Choose how the device connects
 
-| Integration | Who owns networking? |
-| --- | --- |
-| `FlovaEsp32` or `FlovaEsp8266` | SDK manages SoftAP setup, Wi-Fi and reconnects. Your sketch owns GPIO and sensors. |
-| Universal firmware | SDK also applies template hardware mappings and manages firmware lifecycle. |
-| ESP32 BLE setup | BLE carries the setup handoff; runtime traffic uses the network, not BLE. |
-| `FlovaEsp32Ethernet` | The ESP32 LAN8720 composition uses Ethernet; check the board's PHY, clock and pin configuration. |
-| `FlovaLinux` | The host owns networking and the process supervisor; the SDK handles the device session. |
-| Explicit `FlovaClient` composition | Your application provides networking, setup, storage and other board services. |
+| Integration                        | Who owns networking?                                                                             |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `FlovaEsp32` or `FlovaEsp8266`     | SDK manages SoftAP setup, Wi-Fi and reconnects. Your sketch owns GPIO and sensors.               |
+| ESP32 BLE setup                    | BLE carries the setup handoff; runtime traffic uses the network, not BLE.                        |
+| `FlovaEsp32Ethernet`               | The ESP32 LAN8720 composition uses Ethernet; check the board's PHY, clock and pin configuration. |
+| `FlovaLinux`                       | The host owns networking and the process supervisor; the SDK handles the device session.         |
+| Explicit `FlovaClient` composition | Your application provides networking, setup, storage and other board services.                   |
 
 See [Provisioning](../provisioning/) for first boot and Wi-Fi replacement and
 [Advanced firmware](../advanced/) for custom networks. Keep datastream keys,
@@ -34,12 +33,12 @@ instead. Never log claim tokens, Wi-Fi passwords, or device secrets.
 
 ## Diagnose readiness in order
 
-| Check | What it proves |
-| --- | --- |
-| Network ready | The board has joined Wi-Fi or Ethernet and has a usable network path. |
-| `connected()` | The Link transport is connected, not necessarily ready for application traffic. |
-| `ready()` | The runtime is ready; verify each stream's key and type separately. |
-| Accepted report | The SDK accepted the operation locally. This is not proof of cloud delivery. |
+| Check                    | What it proves                                                                           |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| Network ready            | The board has joined Wi-Fi or Ethernet and has a usable network path.                    |
+| `connected()`            | The Link transport is connected, not necessarily ready for application traffic.          |
+| `ready()`                | The runtime is ready; verify each stream's key and type separately.                      |
+| Accepted report          | The SDK accepted the operation locally. This is not proof of cloud delivery.             |
 | Latest value and history | Console confirms what actually reached Flova. Check the selected time range for history. |
 
 Call `run()` frequently, including during an outage. Keep callbacks short and

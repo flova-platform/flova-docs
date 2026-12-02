@@ -2,24 +2,24 @@
 title: "نصب و انتخاب Target"
 description: "نصب FlovaSDK برای Arduino، PlatformIO، Linux یا Device قابل انتقال C++11."
 ---
-import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
+
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 
 FlovaSDK برای ESP32 و ESP8266 به‌صورت Library برای Arduino و PlatformIO
 منتشر می‌شود. برنامه‌های Linux از Package مربوط به CMake استفاده می‌کنند.
 یک Device قابل انتقال می‌تواند Core تعبیه‌شده را با Serviceهای Platform خودش
 به کار بگیرد.
 
-FlovaSDK نسخهٔ `0.5.0` یا نسخهٔ سازگار را نصب کنید. می‌توانید [از سورس](#نصب-از-سورس)
+FlovaSDK نسخهٔ `0.6.0` یا نسخهٔ سازگار را نصب کنید. می‌توانید [از سورس](#نصب-از-سورس)
 هم نصب کنید یا برای Build در مرورگر از [Flova IDE](../ide/) استفاده کنید.
 
 ## ابتدا مدل Integration را انتخاب کنید
 
-| چیزی که دارید | از اینجا شروع کنید | مالکیت برنامه |
-| --- | --- | --- |
-| Board بدون برنامهٔ Device | <code>FlovaUniversalEsp32</code> یا <code>FlovaUniversalEsp8266</code> | Template و Dashboard محصول |
-| برنامهٔ موجود Arduino | <code>FlovaEsp32</code> یا <code>FlovaEsp8266</code> | GPIO، حسگر و حلقهٔ اصلی با برنامه‌اند؛ Wi-Fi و راه‌اندازی با SDK است. |
-| Raspberry Pi یا Host لینوکسی | <code>FlovaLinux</code> | Process، Event Loop، Service Supervisor و Hardware |
-| Board یا Gateway دیگر با C++11 | <code>flova::Device</code> | Link، Storage، Clock، Logger و اتصال Board |
+| چیزی که دارید                  | از اینجا شروع کنید                                   | مالکیت برنامه                                                        |
+| ------------------------------ | ---------------------------------------------------- | -------------------------------------------------------------------- |
+| برنامهٔ موجود Arduino           | <code>FlovaEsp32</code> یا <code>FlovaEsp8266</code> | GPIO، حسگر و حلقهٔ اصلی با برنامه‌اند؛ Wi-Fi و راه‌اندازی با SDK است. |
+| Raspberry Pi یا Host لینوکسی   | <code>FlovaLinux</code>                              | Process، Event Loop، Service Supervisor و Hardware                   |
+| Board یا Gateway دیگر با C++11 | <code>flova::Device</code>                           | Link، Storage، Clock، Logger و اتصال Board                           |
 
 برای یک Device آمادهٔ ESP32 از [شروع سریع](../quickstart/) شروع کنید. این صفحه
 برای انتخاب Target، ساخت Project تازه و شناخت مرز مالکیت هر مدل است.
@@ -41,13 +41,12 @@ FlovaSDK نسخهٔ `0.5.0` یا نسخهٔ سازگار را نصب کنید. �
 ۴. Board و USB Serial Port را از **Tools > Board** و **Tools > Port** انتخاب کنید.
 ۵. نقطهٔ ورود عمومی را وارد کنید:
 
-~~~cpp
+```cpp
 #include <FlovaSDK.h>
-~~~
+```
 
 این Header Facade مربوط به ESP32 را در اختیار می‌گذارد. برای یک Device کامل
-از <code>FlovaUniversalEsp32</code> و برای برنامهٔ موجود از
-<code>FlovaEsp32</code> استفاده کنید.
+از <code>FlovaEsp32</code> استفاده کنید.
 
   </Tab>
   <Tab>
@@ -58,12 +57,11 @@ FlovaSDK نسخهٔ `0.5.0` یا نسخهٔ سازگار را نصب کنید. �
 ۴. Profile برد ESP8266 و USB Serial Port را انتخاب کنید.
 ۵. نقطهٔ ورود عمومی را وارد کنید:
 
-~~~cpp
+```cpp
 #include <FlovaSDK.h>
-~~~
+```
 
-با همان مدل مالکیت ESP32، از <code>FlovaUniversalEsp8266</code> یا
-<code>FlovaEsp8266</code> استفاده کنید.
+از <code>FlovaEsp8266</code> استفاده کنید.
 
 ESP8266 از BearSSL استاندارد استفاده می‌کند. اتصال TLS و کار OTA ممکن است
 Loop برنامه را برای چند ثانیه متوقف کند و به یک Heap پیوسته نیاز داشته باشد.
@@ -81,20 +79,20 @@ Memory Profile توصیه‌شدهٔ SDK را انتخاب کنید و Bufferه�
 
 Library را به <code>platformio.ini</code> اضافه کنید:
 
-~~~ini
+```ini
 [env:esp32dev]
 platform = espressif32
 board = esp32dev
 framework = arduino
-lib_deps = flova-platform/FlovaSDK@^0.5.0
-~~~
+lib_deps = flova-platform/FlovaSDK@^0.6.0
+```
 
 برای Build و Upload:
 
-~~~sh
+```sh
 pio run
 pio run -t upload
-~~~
+```
 
   </Tab>
   <Tab>
@@ -102,16 +100,16 @@ pio run -t upload
 از Profile بسته‌بندی‌شدهٔ ESP8266 در SDK استفاده کنید یا Board و Memory Layout
 توصیه‌شدهٔ Target را تنظیم کنید. وابستگی پروژه:
 
-~~~ini
-lib_deps = flova-platform/FlovaSDK@^0.5.0
-~~~
+```ini
+lib_deps = flova-platform/FlovaSDK@^0.6.0
+```
 
 Build و Upload با همین دستورها انجام می‌شود:
 
-~~~sh
+```sh
 pio run
 pio run -t upload
-~~~
+```
 
 هنگام تنظیم TLS، Memory یا OTA، مسیر Upload سیمی را در دسترس نگه دارید.
 
@@ -121,43 +119,14 @@ pio run -t upload
   </Tab>
 </Tabs>
 
-## Universal Firmware
+## حفاظت از شبکهٔ راه‌اندازی
 
-`FLOVA_SETUP_PASSWORD` اختیاری است و مقدار پیش‌فرض آن `nullptr` است؛ بدون
-رمز، شبکهٔ راه‌اندازی باز خواهد بود. برای محافظت از راه‌اندازی، آن را پیش از
-include کردن SDK تعریف کنید یا رمز WPA اختصاصی هر دستگاه با طول ۸ تا ۶۳
-کاراکتر را به سازندهٔ universal بدهید.
-نسخهٔ BLE به proof of possession اختصاصی هر دستگاه با طول ۱ تا ۶۴ کاراکتر
-نیاز دارد که از طریق سازنده یا `FLOVA_SETUP_PROOF_OF_POSSESSION` تنظیم می‌شود.
-
-وقتی می‌خواهید Flova کل Composition مربوط به Device را مدیریت کند، از
-Universal Firmware استفاده کنید:
-
-~~~cpp
-#include <Arduino.h>
-#include <FlovaSDK.h>
-
-FlovaUniversalEsp32 device;
-
-void setup() {
-  Serial.begin(115200);
-  device.begin();
-}
-
-void loop() {
-  device.run();
-}
-~~~
-
-برای ESP8266 از <code>FlovaUniversalEsp8266</code> استفاده کنید. Universal
-Firmware Composition برد، مسیر Provisioning، Hardware Mapping، سیاست OTA و
-سیاست Restart مربوط به Target را فراهم می‌کند و برای یک محصول استاندارد
-Wi-Fi کوتاه‌ترین مسیر است.
+برای محصول نهایی رمز WPA یکتای ۸ تا ۶۳ کاراکتری را به سازندهٔ کلاس برد بدهید یا `FLOVA_SETUP_PASSWORD` را پیش از اضافه کردن SDK تعریف کنید. بدون رمز، شبکهٔ راه‌اندازی باز است.
 
 ## نصب از سورس
 
 در یک Checkout از [مخزن FlovaSDK](https://github.com/flova-platform/flova-sdk)
-که نسخهٔ `0.5.0` را دارد، بستهٔ مستقل کتابخانه را بسازید:
+که نسخهٔ `0.6.0` را دارد، بستهٔ مستقل کتابخانه را بسازید:
 
 ```sh
 scripts/export_sdk_release.sh "$HOME/FlovaSDK"
@@ -175,23 +144,23 @@ scripts/export_sdk_release.sh "$HOME/FlovaSDK"
 Dependencyهای بومی را از ریشهٔ Repository مربوط به Firmware نصب و Package را
 Build کنید:
 
-~~~sh
+```sh
 sudo apt install cmake libssl-dev
 cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr/local
 cmake --build build
 sudo cmake --install build
-~~~
+```
 
 Package نصب‌شده را به برنامه Link کنید:
 
-~~~cmake
+```cmake
 find_package(FlovaLinux CONFIG REQUIRED)
 target_link_libraries(my_device PRIVATE Flova::Linux)
-~~~
+```
 
 سپس از همان مدل Typeدار Datastream استفاده کنید:
 
-~~~cpp
+```cpp
 #include <FlovaLinux.h>
 
 FlovaLinux device;
@@ -201,7 +170,7 @@ int main() {
   if (!device.begin()) return 1;
   for (;;) device.run();
 }
-~~~
+```
 
 سازندهٔ پیش‌فرض `FLOVA_LINK_URL`، `FLOVA_DEVICE_ID` و `FLOVA_DEVICE_SECRET`
 را از محیط فرایند می‌خواند. آن‌ها را از پیکربندی محافظت‌شدهٔ سرویس وارد
@@ -230,14 +199,14 @@ Additional Boards Manager URLs** وارد کنید:
 [ESP32](https://espressif.github.io/arduino-esp32/package_esp32_index.json) یا
 [ESP8266](https://arduino.esp8266.com/stable/package_esp8266com_index.json).
 
-۲. در **Tools → Manage Libraries**، کتابخانهٔ **FlovaSDK** نسخهٔ `0.5.0` یا
+۲. در **Tools → Manage Libraries**، کتابخانهٔ **FlovaSDK** نسخهٔ `0.6.0` یا
 نسخهٔ سازگار جدیدتر را نصب کنید.
 
 ۳. برد را با کابل USB داده وصل کنید و برد و پورت را در **Tools → Board**
 و **Tools → Port** انتخاب کنید.
 
-۴. برای Firmware سفارشی مدیریت‌شده، **File → Examples → FlovaSDK → Basic**
-را باز کنید یا از اسکچ Universal در [شروع سریع](../quickstart/) استفاده کنید.
+۴. برای شروع، **File → Examples → FlovaSDK → Basic**
+را باز کنید و [شروع سریع](../quickstart/) را دنبال کنید.
 
 ۵. **Sketch → Upload** را بزنید. در **Tools → Serial Monitor** سرعت نمونه
 را تنظیم کنید (معمولاً `115200`). پس از ظاهر شدن شبکهٔ Setup، راه‌اندازی را

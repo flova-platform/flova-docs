@@ -18,14 +18,14 @@ description: "کلید API بسازید، برنامهٔ OAuth ثبت کنید �
 
 کنسول secret را فقط یک‌بار نشان می‌دهد. آن را در secret manager یا متغیر محیطی نگه دارید و داخل bundle مرورگر، مخزن عمومی، داشبورد یا تصویر پشتیبانی قرار ندهید.
 
-| scope | کاربرد |
-| --- | --- |
-| `devices:read` و `devices:write` | خواندن یا مدیریت دستگاه‌ها |
-| `templates:read` و `templates:write` | خواندن یا مدیریت قالب و نگاشت‌ها |
+| scope                                                          | کاربرد                                          |
+| -------------------------------------------------------------- | ----------------------------------------------- |
+| `devices:read` و `devices:write`                               | خواندن یا مدیریت دستگاه‌ها                      |
+| `templates:read` و `templates:write`                           | خواندن یا مدیریت قالب و کانال‌های داده          |
 | `datastreams:read`، `datastreams:write` و `datastreams:manage` | خواندن مقدار، نوشتن مقدار یا مدیریت تعریف کانال |
-| `provisioning:read` و `provisioning:write` | خواندن یا صدور اطلاعات فعال‌سازی |
-| `mqtt:manage` | مدیریت اطلاعات اتصال MQTT دستگاه‌ها |
-| `flovaql:read` و `telemetry:read` | اجرای FlovaQL و خواندن تله‌متری |
+| `provisioning:read` و `provisioning:write`                     | خواندن یا صدور اطلاعات فعال‌سازی                |
+| `mqtt:manage`                                                  | مدیریت اطلاعات اتصال MQTT دستگاه‌ها             |
+| `flovaql:read` و `telemetry:read`                              | اجرای FlovaQL و خواندن تله‌متری                 |
 
 وقتی یکپارچه‌سازی تمام شد، secret احتمالاً افشا شده است یا مالک آن عوض شده، کلید را از صفحهٔ کلیدهای API لغو کنید. برای چرخش بدون قطعی، ابتدا کلید جایگزین بسازید.
 

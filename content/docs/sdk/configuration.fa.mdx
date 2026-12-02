@@ -9,10 +9,10 @@ Setting را یک‌بار در Firmware تعریف کنید، Default Value ب�
 
 ## تعریف Setting
 
-~~~cpp
+```cpp
 auto dryThreshold = FLOVA_SETTING(device, double, "dry_threshold", 35.0);
 auto dryCalibration = FLOVA_SETTING(device, int64_t, "dry_adc", 3000);
-~~~
+```
 
 Key باید با Setting موجود در Template منتشرشده یکی باشد. تا زمان رسیدن یک
 Value معتبر از راه دور، Default Value استفاده می‌شود.
@@ -20,34 +20,28 @@ Value معتبر از راه دور، Default Value استفاده می‌شود
 
 برای خواندن Setting و محدود کردن آن به دامنهٔ امن Hardware:
 
-~~~cpp
+```cpp
 int32_t boundedCalibration(const flova::Setting<int64_t>& setting) {
   const int64_t value = setting.value();
   return static_cast<int32_t>(value < 0 ? 0 : value > 4095 ? 4095 : value);
 }
-~~~
+```
 
 تحویل Configuration ناهمگام است. تا زمان اعمال Update معتبر، از Value فعلی
 استفاده کنید. Getter نباید درخواست Network بفرستد.
 
-## Hardware Mapping و Safety
+## سخت‌افزار و ایمنی
 
-Configuration Template می‌تواند Digital Input، Digital Output، Analog Input،
-PWM Output، Default، Limit، Debounce، Sampling و Safety Rule را توصیف کند.
-Universal Firmware Mappingهای پشتیبانی‌شده را خودکار اعمال می‌کند. برنامهٔ
-سفارشی می‌تواند Configuration را بخواند و Safety Policy نهایی را در کد خود
-نگه دارد.
-
-Value را در مرز Hardware دوباره Validate کنید. مقداری که برای Template معتبر
-است ممکن است برای Sensor، Motor، Power Stage یا Revision خاص Board ایمن نباشد.
+Firmware مسئول پایه‌ها، اعتبارسنجی و وضعیت امن خروجی است. قالب، Datastream و پارامترها را تعریف می‌کند و پایه‌ها را تعیین نمی‌کند.
 
 ## مسیر Configuration
 
 فرایند را چنین نگه دارید: Setting یا Datastream نوع‌دار را در Firmware تعریف
 کنید؛ مورد متناظر را در Device Template بسازید؛ Version Template را Publish
 کنید؛ Value را در Console تنظیم کنید؛ اجازه دهید Device آن را از Loop عادی
-<code>run()</code> دریافت کند؛ و پس از پذیرفتن آن توسط Hardware، وضعیت حاصل
-را Report کنید.
+
+<code>run()</code> دریافت کند؛ و پس از پذیرفتن آن توسط Hardware، وضعیت حاصل را
+Report کنید.
 
 برای هر Setting یک Source of Truth داشته باشید. تکرار Calibration در Template،
 Constantهای Firmware و رابط برنامه، تغییر میدانی را دشوار و خطا را پنهان می‌کند.

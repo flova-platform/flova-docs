@@ -10,15 +10,14 @@ occurrence is due. The device must be online. Missed occurrences are skipped;
 commands expire 60 seconds after the occurrence. Firmware safety checks still
 apply. No schedule is downloaded to the device.
 
-Custom firmware must opt in per writable stream before `begin()`:
+Firmware must opt in per writable stream before `begin()`:
 
 ```cpp
 relay.scheduling(flova::Scheduling::CloudOnly);
 ```
 
 The default is `flova::Scheduling::Disabled`. Console cannot enable a stream
-that firmware has not opted in. Universal firmware opts in configured digital
-and PWM outputs, not inputs. See [Console Automations](../../console/automations/).
+that firmware has not opted in. See [Console Automations](../../console/automations/).
 
 ## Local timers
 

@@ -2,23 +2,23 @@
 title: "Install and choose a target"
 description: "Install FlovaSDK for Arduino, PlatformIO, Linux, or a portable C++11 device."
 ---
-import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
+
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 
 FlovaSDK is distributed as an Arduino and PlatformIO library for ESP32 and
 ESP8266. Linux applications use the CMake package. A portable device can use
 the embedded core with its own platform services.
 
-Install FlovaSDK `0.5.0` or a compatible release. You can also [install from
+Install FlovaSDK `0.6.0` or a compatible release. You can also [install from
 source](#install-from-source) or build in the browser with [Flova IDE](../ide/).
 
 ## Pick the integration model first
 
-| You have | Start with | The application owns |
-| --- | --- | --- |
-| A board and no device application | `FlovaUniversalEsp32` or `FlovaUniversalEsp8266` | Your template and product dashboard |
+| You have                        | Start with                     | The application owns                                           |
+| ------------------------------- | ------------------------------ | -------------------------------------------------------------- |
 | An existing Arduino application | `FlovaEsp32` or `FlovaEsp8266` | GPIO, sensors, and the main loop; the SDK owns setup and Wi-Fi |
-| A Raspberry Pi or Linux host | `FlovaLinux` | The process, event loop, service supervisor, and hardware |
-| Another C++11 board or gateway | `flova::Device` | Link, storage, clock, logger, and board integration |
+| A Raspberry Pi or Linux host    | `FlovaLinux`                   | The process, event loop, service supervisor, and hardware      |
+| Another C++11 board or gateway  | `flova::Device`                | Link, storage, clock, logger, and board integration            |
 
 Use the [Quick start](../quickstart/) if you want a working ESP32 device first.
 Use this page when you need to select a target or set up a new project.
@@ -42,8 +42,7 @@ Use this page when you need to select a target or set up a new project.
 ```
 
 The header selects the ESP32 facade for the selected board. Use
-`FlovaUniversalEsp32` for a complete device or `FlovaEsp32` for an existing
-application.
+`FlovaEsp32` for Wi-Fi setup and reconnection.
 
   </Tab>
   <Tab>
@@ -58,8 +57,7 @@ application.
 #include <FlovaSDK.h>
 ```
 
-Use `FlovaUniversalEsp8266` or `FlovaEsp8266` according to the same ownership
-model as ESP32.
+Use `FlovaEsp8266` for Wi-Fi setup and reconnection.
 
 ESP8266 uses stock BearSSL. TLS connect and OTA work can pause the application
 loop for seconds and require a contiguous heap block. Use the memory profile
@@ -81,7 +79,7 @@ Add the library to `platformio.ini`:
 platform = espressif32
 board = esp32dev
 framework = arduino
-lib_deps = flova-platform/FlovaSDK@^0.5.0
+lib_deps = flova-platform/FlovaSDK@^0.6.0
 ```
 
 Build or upload with:
@@ -98,7 +96,7 @@ Use the SDK's packaged ESP8266 PlatformIO profile or set the board and memory
 layout recommended for your target. A normal project still includes:
 
 ```ini
-lib_deps = flova-platform/FlovaSDK@^0.5.0
+lib_deps = flova-platform/FlovaSDK@^0.6.0
 ```
 
 Build or upload with the same commands:
@@ -116,40 +114,14 @@ Keep a wired upload path available while tuning TLS, memory, or OTA behavior.
 </Tab>
 </Tabs>
 
-## Universal firmware
+## Protect the setup network
 
-`FLOVA_SETUP_PASSWORD` is optional and defaults to `nullptr` (an open setup AP).
-For protected setup, define it before including the SDK, or pass a device-unique
-8–63 character WPA password to the universal constructor. BLE compositions
-require device-unique proof of possession through their constructor or
-`FLOVA_SETUP_PROOF_OF_POSSESSION` (1–64 characters).
-
-Use a universal composition when Flova should own the complete device image:
-
-```cpp
-#include <Arduino.h>
-#include <FlovaSDK.h>
-
-FlovaUniversalEsp32 device;
-
-void setup() {
-  Serial.begin(115200);
-  device.begin();
-}
-
-void loop() {
-  device.run();
-}
-```
-
-For ESP8266, use `FlovaUniversalEsp8266`. Universal firmware includes the board
-composition, setup path, hardware mapping, OTA policy, and restart policy
-provided by that target. It is the shortest path for a standard Wi-Fi product.
+For production, pass a device-unique 8–63 character WPA password to the board class or define `FLOVA_SETUP_PASSWORD` before including the SDK. With no password the development setup network is open.
 
 ## Install from source
 
 From a [FlovaSDK checkout](https://github.com/flova-platform/flova-sdk) that
-contains `0.5.0`, create the standalone library:
+contains `0.6.0`, create the standalone library:
 
 ```sh
 scripts/export_sdk_release.sh "$HOME/FlovaSDK"
@@ -240,11 +212,10 @@ than PlatformIO.
    [ESP32](https://espressif.github.io/arduino-esp32/package_esp32_index.json)
    or [ESP8266](https://arduino.esp8266.com/stable/package_esp8266com_index.json).
 3. Open **Tools → Manage Libraries**, search for **FlovaSDK**, and install
-   version `0.5.0` or the latest compatible release.
+   version `0.6.0` or the latest compatible release.
 4. Connect the board with a USB data cable. Select the physical board under
    **Tools → Board** and its serial device under **Tools → Port**.
-5. Open **File → Examples → FlovaSDK → Basic** for managed custom firmware, or
-   use the universal sketch in [Quick start](../quickstart/).
+5. Open **File → Examples → FlovaSDK → Basic** and follow [Quick start](../quickstart/).
 6. Select **Sketch → Upload**. Open **Tools → Serial Monitor**, set the speed
    printed by the example (normally `115200`), and complete provisioning from
    Flova when the setup network appears.

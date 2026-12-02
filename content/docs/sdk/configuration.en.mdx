@@ -31,17 +31,9 @@ Configuration delivery is asynchronous. Keep using the current cached value
 until the SDK applies a valid update. Do not make a network request from a
 getter.
 
-## Hardware mappings and safety
+## Hardware and safety
 
-Template configuration can describe digital inputs, digital outputs, analog
-inputs, PWM outputs, defaults, limits, debounce, sampling, and safety rules.
-The universal compositions can apply supported mappings automatically. A custom
-application can read the configuration and keep the final hardware policy in
-its own code.
-
-Always validate values again at the hardware boundary. A setting that is valid
-for the template may still be unsafe for a particular sensor, motor, power
-stage, or board revision.
+Firmware owns GPIO, validation, and safe output handling. Templates define datastreams and parameters; they do not assign pins.
 
 ## Configuration flow
 

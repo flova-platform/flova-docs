@@ -6,18 +6,18 @@ description: "Extend Flova to Linux, Ethernet, custom boards, and application-ow
 Use the advanced paths when the standard ESP32 or ESP8266 composition does not
 match the product's hardware or service model.
 
-| If your product needs… | Use | Your application owns |
-| --- | --- | --- |
-| A supervised Linux process | `FlovaLinux` | Process, event loop, and hardware |
-| Wired ESP32 with LAN8720 | `FlovaEsp32Ethernet` | PHY setup parameters and handlers |
-| Its own Wi-Fi and setup channel | `FlovaClient` | Networking, validated setup input, and restart policy |
-| A board outside the supported targets | `flova::Device` | Link, storage, clock, logger, and hardware |
+| If your product needs…                | Use                  | Your application owns                                 |
+| ------------------------------------- | -------------------- | ----------------------------------------------------- |
+| A supervised Linux process            | `FlovaLinux`         | Process, event loop, and hardware                     |
+| Wired ESP32 with LAN8720              | `FlovaEsp32Ethernet` | PHY setup parameters and handlers                     |
+| Its own Wi-Fi and setup channel       | `FlovaClient`        | Networking, validated setup input, and restart policy |
+| A board outside the supported targets | `flova::Device`      | Link, storage, clock, logger, and hardware            |
 
 ## Linux
 
 Start with a software output: before wiring GPIO or another peripheral, make
 the process print the requested state. [Install the Linux package](../install/)
-and create a Device Type with a writable Boolean software command named `relay`.
+and create a Device Type with a writable Boolean command named `relay`.
 Set up the device and supply its Link settings in the process environment as
 described in the install guide. Save this as `main.cpp`:
 
@@ -79,12 +79,12 @@ auto relay = device.datastream<bool>("relay");
 The snippet assumes four application-owned service objects. Start with one
 Boolean stream and implement each service against your board:
 
-| Service | What the implementation must do |
-| --- | --- |
-| `flova::Link` | Bind declared keys to the IDs supplied by the Link endpoint. Queue bounded input and deliver it from `poll()`; never drive GPIO from a transport callback. |
-| `flova::Storage` | Report real read/write/remove outcomes. For durable features, verify saved data survives reboot; a stub that returns success is not durable storage. |
-| `flova::Clock` | Return monotonic milliseconds for elapsed time. Report UTC valid only after synchronization if you supply UTC. |
-| `flova::Logger` | Send short diagnostics to a board-owned sink without printing secrets. |
+| Service          | What the implementation must do                                                                                                                            |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `flova::Link`    | Bind declared keys to the IDs supplied by the Link endpoint. Queue bounded input and deliver it from `poll()`; never drive GPIO from a transport callback. |
+| `flova::Storage` | Report real read/write/remove outcomes. For durable features, verify saved data survives reboot; a stub that returns success is not durable storage.       |
+| `flova::Clock`   | Return monotonic milliseconds for elapsed time. Report UTC valid only after synchronization if you supply UTC.                                             |
+| `flova::Logger`  | Send short diagnostics to a board-owned sink without printing secrets.                                                                                     |
 
 Register a handler on `relay` before `device.begin()`. First verify a local
 `relay.write(true)`, then send the same command over your Link and verify that
@@ -134,7 +134,7 @@ for authenticating and transporting its setup input.
 Keep advanced integrations small: use the public facade first, inject a custom
 service only when the product actually owns that boundary.
 
-## Custom Arduino application boundary
+## Arduino application boundary
 
 `FlovaEsp32` and `FlovaEsp8266` manage SoftAP, Wi-Fi, and
 restart policy. Your sketch still owns GPIO and sensors. If it must also own
@@ -171,25 +171,18 @@ work.
 
 ## Hardware ownership
 
-Use template mappings when the universal composition should apply standard
-inputs and outputs. Use application-owned handlers when the product needs custom
-debounce, calibration, interlocks, power sequencing, or board-specific pin
-rules.
-
-Never assume that a valid cloud command is safe to apply directly. Check the
-current hardware state, limits, power conditions, and emergency policy before
-changing an output.
+Firmware configures pins, peripherals, and safe startup states. The SDK routes writes to application handlers; return an error if hardware did not apply the requested value.
 
 ## Verify an integration on the target
 
 A successful build is the first check, not the last. Use a development board
 and a test Device Type before testing production behavior.
 
-| Exercise | Expected result |
-| --- | --- |
-| Provision, then reboot | The board reconnects without asking for a new activation code. |
-| Disconnect networking, then restore it | Local control remains safe. The device reconnects; retained telemetry follows the configured [offline policy](../datastreams/). |
-| Send an out-of-range or otherwise unsafe command | Hardware and cached state stay unchanged; the requester sees the rejection. |
+| Exercise                                                           | Expected result                                                                                                                                 |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Provision, then reboot                                             | The board reconnects without asking for a new activation code.                                                                                  |
+| Disconnect networking, then restore it                             | Local control remains safe. The device reconnects; retained telemetry follows the configured [offline policy](../datastreams/).                 |
+| Send an out-of-range or otherwise unsafe command                   | Hardware and cached state stay unchanged; the requester sees the rejection.                                                                     |
 | Interrupt a test update or prevent the new image from reconnecting | The product's documented [recovery path](../lifecycle/) works on that target, including wired recovery where automatic rollback is unavailable. |
 
 Record what happened to the physical output separately from connection and

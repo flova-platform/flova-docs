@@ -45,12 +45,12 @@ handler. See [`FLOVA_REPORT`](../reference/#flova_report) and
 
 Use the [first sketch](../first-sketch/) to watch these paths separately:
 
-| Try this | What happens in firmware | Where to check |
-| --- | --- | --- |
-| Wait for a temperature sample | `report()` updates local state and submits it for delivery. It does not drive a pin. | Check the report result in firmware, then the latest temperature in Console. |
-| Toggle the LED from the dashboard | `run()` processes the incoming command. The SDK checks the requested value before calling the registered handler. A rejection does not update the cached value. | Watch the LED, then check the command outcome. |
-| Call `led.write(false)` from your application | The local write uses the same validation and handler path. If the value is already applied, the SDK may return `NoChange` without calling the handler. | Check `WriteResult` and read the output or cached value. |
-| Read `led.value()` | The device reads its cache, not the pin or the cloud. | If you need physical confirmation, read a feedback input and report that observation separately. |
+| Try this                                      | What happens in firmware                                                                                                                                        | Where to check                                                                                   |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Wait for a temperature sample                 | `report()` updates local state and submits it for delivery. It does not drive a pin.                                                                            | Check the report result in firmware, then the latest temperature in Console.                     |
+| Toggle the LED from the dashboard             | `run()` processes the incoming command. The SDK checks the requested value before calling the registered handler. A rejection does not update the cached value. | Watch the LED, then check the command outcome.                                                   |
+| Call `led.write(false)` from your application | The local write uses the same validation and handler path. If the value is already applied, the SDK may return `NoChange` without calling the handler.          | Check `WriteResult` and read the output or cached value.                                         |
+| Read `led.value()`                            | The device reads its cache, not the pin or the cloud.                                                                                                           | If you need physical confirmation, read a feedback input and report that observation separately. |
 
 <Note title="A value is not a receipt">
   `accepted()` does not prove a report reached Console, and an online device
@@ -135,14 +135,13 @@ that a datastream report was accepted.
 Define the stream in Console before writing the firmware declaration. The
 following fields affect how the application should use the value:
 
-| Template choice | Firmware consequence |
-| --- | --- |
-| Boolean, integer, float, double, or text | Use the matching C++ type. |
-| Read-only | Report observations; do not attach a user command handler. |
-| Read/write | Apply remote writes and report the hardware result. |
-| Default value | Use it as an initial value only; the board still needs a safe hardware state. |
-| Hardware mapping | Let universal firmware apply it or read it in a custom application. |
-| Minimum and maximum | Validate again before driving hardware. |
+| Template choice                          | Firmware consequence                                                          |
+| ---------------------------------------- | ----------------------------------------------------------------------------- |
+| Boolean, integer, float, double, or text | Use the matching C++ type.                                                    |
+| Read-only                                | Report observations; do not attach a user command handler.                    |
+| Read/write                               | Apply remote writes and report the hardware result.                           |
+| Default value                            | Use it as an initial value only; the board still needs a safe hardware state. |
+| Minimum and maximum                      | Validate again before driving hardware.                                       |
 
 A datastream key is case-sensitive. `temperature`, `Temperature`, and
 `TEMPERATURE` are different keys. Renaming a key requires updating the template,

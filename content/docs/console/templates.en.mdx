@@ -18,21 +18,19 @@ The provisioning method tells Flova how a device receives its first network sett
 
 Use the same template when you create the following resources:
 
-| Resource | What the template provides |
-| --- | --- |
-| Devices | The channel and hardware definition used by each device |
-| Studio dashboards | The list of channels that widgets can read or write |
-| FlovaQL | The template and channel context for telemetry queries |
-| Automations | The channels available to triggers, conditions, and actions |
-| OTA | The device family used for compatibility checks and rollouts |
+| Resource          | What the template provides                                   |
+| ----------------- | ------------------------------------------------------------ |
+| Devices           | The channel and hardware definition used by each device      |
+| Studio dashboards | The list of channels that widgets can read or write          |
+| FlovaQL           | The template and channel context for telemetry queries       |
+| Automations       | The channels available to triggers, conditions, and actions  |
+| OTA               | The device family used for compatibility checks and rollouts |
 
 Choose the template before building a dashboard in [Studio](https://studio.flova.ir/). A dashboard attached to another template cannot use this template's channels.
 
 ## Set template options
 
 Open the template's **Settings** page to change its name or archive it. Archiving a template also archives its active devices, so review those devices before confirming. On the **Datastreams** page, use **Firmware settings** for parameters that the firmware reads from the template. A parameter has a key, a type, and an initial value. Save the parameter before publishing a version.
-
-The **Hardware settings** panel contains board-level options such as the status LED and factory reset source. A status LED is separate from a normal data channel. Keep the pin names consistent with the firmware, for example `GPIO2` or `D32`.
 
 ## Publish a version
 
@@ -45,12 +43,12 @@ Console keeps edits in a version instead of applying every change immediately to
 
 The version list uses these states:
 
-| State | Meaning |
-| --- | --- |
-| Draft | The version is still being edited. |
+| State            | Meaning                                             |
+| ---------------- | --------------------------------------------------- |
+| Draft            | The version is still being edited.                  |
 | Ready to publish | Validation passed and the version can be published. |
-| Published | This version is the active template configuration. |
-| Archived | The version is kept in history and can be restored. |
+| Published        | This version is the active template configuration.  |
+| Archived         | The version is kept in history and can be restored. |
 
 Publishing a template version does not publish a Studio dashboard. Publish the dashboard separately in [Studio](https://studio.flova.ir/).
 

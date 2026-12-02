@@ -65,50 +65,51 @@ Flova Link پیش از فراخوانی سخت‌افزار، قصد اجرای 
 
 ## چهار مسیر کار با وضعیت
 
-~~~cpp
+```cpp
 FLOVA_ON_WRITE(relay, setRelay);       // فرمان راه دور
 FLOVA_WRITE(relay, true);              // فرمان محلی برنامه
 FLOVA_REPORT(temperature, 23.4f);      // مشاهدهٔ حسگر یا Hardware
 bool enabled = FLOVA_READ(relay);      // مقدار Cache محلی
-~~~
+```
 
 ## مسیر هر مقدار را در SDK دنبال کنید
 
 در [اولین اسکچ](../first-sketch/) می‌توانید این چهار مسیر را جداگانه ببینید:
 
-| آزمایش | رفتار Firmware | محل بررسی |
-| --- | --- | --- |
-| منتظر نمونهٔ دما بمانید | `report()` مقدار محلی را به‌روز و برای ارسال ثبت می‌کند؛ پایه‌ای را تغییر نمی‌دهد. | نتیجهٔ گزارش در Firmware و سپس آخرین دما در کنسول. |
-| LED را از داشبورد تغییر دهید | `run()` فرمان ورودی را پردازش می‌کند. SDK پیش از فراخوانی Handler مقدار را بررسی می‌کند. رد فرمان مقدار محلی را تغییر نمی‌دهد. | LED و سپس نتیجهٔ فرمان. |
-| در برنامه `led.write(false)` را صدا بزنید | نوشتن محلی از همان اعتبارسنجی و Handler استفاده می‌کند. اگر مقدار قبلاً اعمال شده باشد، ممکن است بدون اجرای Handler نتیجهٔ `NoChange` بدهد. | `WriteResult` و خروجی یا مقدار محلی. |
-| `led.value()` را بخوانید | دستگاه مقدار محلی را می‌خواند، نه پایه یا سرویس ابری. | برای تأیید وضعیت فیزیکی، ورودی بازخورد را جداگانه بخوانید و گزارش کنید. |
+| آزمایش                                    | رفتار Firmware                                                                                                                            | محل بررسی                                                               |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| منتظر نمونهٔ دما بمانید                    | `report()` مقدار محلی را به‌روز و برای ارسال ثبت می‌کند؛ پایه‌ای را تغییر نمی‌دهد.                                                        | نتیجهٔ گزارش در Firmware و سپس آخرین دما در کنسول.                       |
+| LED را از داشبورد تغییر دهید              | `run()` فرمان ورودی را پردازش می‌کند. SDK پیش از فراخوانی Handler مقدار را بررسی می‌کند. رد فرمان مقدار محلی را تغییر نمی‌دهد.            | LED و سپس نتیجهٔ فرمان.                                                  |
+| در برنامه `led.write(false)` را صدا بزنید | نوشتن محلی از همان اعتبارسنجی و Handler استفاده می‌کند. اگر مقدار قبلاً اعمال شده باشد، ممکن است بدون اجرای Handler نتیجهٔ `NoChange` بدهد. | `WriteResult` و خروجی یا مقدار محلی.                                    |
+| `led.value()` را بخوانید                  | دستگاه مقدار محلی را می‌خواند، نه پایه یا سرویس ابری.                                                                                     | برای تأیید وضعیت فیزیکی، ورودی بازخورد را جداگانه بخوانید و گزارش کنید. |
 
 <Note title="مقدار، رسید تحویل نیست">
-  `accepted()` ثابت نمی‌کند گزارش به کنسول رسیده و آنلاین بودن دستگاه هم
-  کارکرد یک دیتاستریم خاص را ثابت نمی‌کند. اگر فقط یک مقدار غایب است، کلید
-  و نوع منتشرشده را بررسی کنید.
+  `accepted()` ثابت نمی‌کند گزارش به کنسول رسیده و آنلاین بودن دستگاه هم کارکرد
+  یک دیتاستریم خاص را ثابت نمی‌کند. اگر فقط یک مقدار غایب است، کلید و نوع
+  منتشرشده را بررسی کنید.
 </Note>
 
-<code>FLOVA_READ</code> و <code>value()</code> Cache محلی را می‌خوانند و
-درخواست Network نمی‌فرستند. <code>FLOVA_REPORT</code> یک مشاهده را ثبت
-می‌کند و Handler نوشتن را اجرا نمی‌کند.
-برای نمونه‌های بررسی نتیجه، [`FLOVA_REPORT`](../reference/#flova_report) و
+<code>FLOVA_READ</code> و <code>value()</code> Cache محلی را می‌خوانند و درخواست
+Network نمی‌فرستند. <code>FLOVA_REPORT</code> یک مشاهده را ثبت می‌کند و Handler
+نوشتن را اجرا نمی‌کند. برای نمونه‌های بررسی نتیجه،
+[`FLOVA_REPORT`](../reference/#flova_report) و
 [`FLOVA_WRITE`](../reference/#flova_write) را ببینید.
 
 پیش از خواندن مقداری که ممکن است هنوز Restore یا دریافت نشده باشد،
+
 <code>FLOVA_HAS_VALUE</code> را بررسی کنید:
 
-~~~cpp
+```cpp
 if (FLOVA_HAS_VALUE(relay) && FLOVA_READ(relay)) {
   digitalWrite(2, HIGH);
 }
-~~~
+```
 
 ## اعمال امن فرمان راه دور
 
 فرمان‌ها از مسیر <code>run()</code> به Handler می‌رسند:
 
-~~~cpp
+```cpp
 flova::WriteResult setRelay(bool enabled) {
   digitalWrite(2, enabled ? HIGH : LOW);
   return flova::accept();
@@ -121,7 +122,7 @@ void setup() {
 void loop() {
   device.run();
 }
-~~~
+```
 
 اگر Hardware فرمان را نمی‌پذیرد، به‌جای تغییر وضعیت محلی یک Rejection برگردانید.
 Handler باید کوتاه باشد. کار طولانی را در State برنامه قرار دهید تا حلقهٔ
@@ -149,19 +150,19 @@ Template را بررسی کنید. Online بودن Device به‌تنهایی Ac
 Datastream را ابتدا در Console تعریف کنید و بعد Declaration متناظر Firmware را
 بنویسید. انتخاب‌های Template رفتار برنامه را مشخص می‌کنند:
 
-| انتخاب Template | نتیجه در Firmware |
-| --- | --- |
-| Boolean، Integer، Float، Double یا Text | از Type متناظر C++ استفاده کنید. |
-| Read-only | Observation را Report کنید و Handler فرمان نسازید. |
-| Read/write | فرمان راه دور را اعمال و نتیجهٔ واقعی Hardware را Report کنید. |
-| Default Value | فقط مقدار اولیه است؛ Hardware هنوز به Safe State نیاز دارد. |
-| Hardware Mapping | در Universal Firmware اعمال یا در برنامهٔ سفارشی خوانده می‌شود. |
-| Minimum و Maximum | پیش از اعمال به Hardware دوباره Validate کنید. |
+| انتخاب Template                         | نتیجه در Firmware                                             |
+| --------------------------------------- | ------------------------------------------------------------- |
+| Boolean، Integer، Float، Double یا Text | از Type متناظر C++ استفاده کنید.                              |
+| Read-only                               | Observation را Report کنید و Handler فرمان نسازید.            |
+| Read/write                              | فرمان راه دور را اعمال و نتیجهٔ واقعی Hardware را Report کنید. |
+| Default Value                           | فقط مقدار اولیه است؛ Hardware هنوز به Safe State نیاز دارد.   |
+| Minimum و Maximum                       | پیش از اعمال به Hardware دوباره Validate کنید.                |
 
 Technical Key به حروف بزرگ و کوچک حساس است. <code>temperature</code>،
-<code>Temperature</code> و <code>TEMPERATURE</code> سه Key متفاوت‌اند. تغییر
-Key باید هم‌زمان در Template، Firmware، Dashboard، Automation و Clientهای
-بیرونی انجام شود.
+
+<code>Temperature</code> و <code>TEMPERATURE</code> سه Key متفاوت‌اند. تغییر Key
+باید هم‌زمان در Template، Firmware، Dashboard، Automation و Clientهای بیرونی
+انجام شود.
 
 ## State، Sample، Command و Event
 
@@ -179,12 +180,12 @@ Key باید هم‌زمان در Template، Firmware، Dashboard، Automation �
 
 Handle قابل انتقال می‌تواند اطلاعاتی بیشتر از Value بدهد:
 
-~~~cpp
+```cpp
 auto snapshot = relay.snapshot();
 if (snapshot.hasValue && snapshot.quality == flova::Quality::Good) {
   applyRelay(snapshot.value);
 }
-~~~
+```
 
 Snapshot می‌تواند زمان آخرین تغییر، Origin، Quality، Dirty بودن و Revision را
 شامل شود. وقتی برنامه باید مقدار Restoreشده را از Sensor تازه یا Command راه
@@ -195,7 +196,7 @@ Snapshot می‌تواند زمان آخرین تغییر، Origin، Quality، D
 برای یک خروجی فیزیکی، ابتدا Command را اعمال کنید و سپس چیزی را Report کنید
 که Hardware واقعاً پذیرفته است:
 
-~~~cpp
+```cpp
 flova::WriteResult setRelay(bool requested) {
   const bool applied = writeRelayHardware(requested);
   if (!applied) return flova::reject("hardware_rejected");
@@ -207,7 +208,7 @@ void loop() {
   const bool measured = readRelayHardware();
   FLOVA_REPORT(relay, measured, flova::Origin::PhysicalInput);
 }
-~~~
+```
 
 به این ترتیب Value در Cloud با خروجی واقعی Relay، Driver یا Power Controller
 هماهنگ می‌ماند، حتی اگر Hardware به دلیل خطای برق یا محدودیت مکانیکی فرمان را

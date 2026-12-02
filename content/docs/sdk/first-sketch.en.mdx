@@ -1,5 +1,5 @@
 ---
-title: "Build your first custom sketch"
+title: "Build your first firmware sketch"
 description: "Report a simulated temperature and control an ESP32 LED from Flova."
 ---
 
@@ -12,12 +12,12 @@ toggle to turn an LED on and off. No temperature sensor is required.
 **You need:** an ESP32, an LED with a series resistor connected to a suitable
 output pin and ground, a USB data cable, Wi-Fi, and a Flova workspace. The
 sketch uses GPIO2; change `LED_PIN` to match your board and wiring. Use
-[Arduino IDE or PlatformIO](../install/) with SDK `0.5.0`, or start with the
+[Arduino IDE or PlatformIO](../install/) with SDK `0.6.0`, or start with the
 ESP32 LED starter in [Flova IDE](../ide/) and replace its sketch source.
 
 <Note title="Is this your first Flova device?">
-  The [Universal Firmware quickstart](../quickstart/) covers device activation
-  and dashboard publishing step by step. Here, your sketch owns the GPIO and
+  The [firmware quickstart](../quickstart/) covers device activation and
+  dashboard publishing step by step. Here, your sketch owns the GPIO and
   FlovaSDK still handles Wi-Fi setup and reconnection.
 </Note>
 
@@ -26,12 +26,12 @@ ESP32 LED starter in [Flova IDE](../ide/) and replace its sketch source.
 In [Console](https://console.flova.ir/templates), create a Wi-Fi Device Type and
 add these two datastreams. The keys are case-sensitive.
 
-| Technical key | Value type                   | Exchange mode  | Connection type  |
-| ------------- | ---------------------------- | -------------- | ---------------- |
-| `temperature` | Number (`double`), unit `°C` | Read only      | Software state   |
-| `led`         | On / Off (`bool`)            | Read and write | Software command |
+| Technical key | Value type                   | Exchange mode  | Stream kind |
+| ------------- | ---------------------------- | -------------- | ----------- |
+| `temperature` | Number (`double`), unit `°C` | Read only      | Telemetry   |
+| `led`         | On / Off (`bool`)            | Read and write | State       |
 
-Neither stream needs a GPIO mapping in Console. The sketch owns `LED_PIN`.
+The sketch configures `LED_PIN`.
 Publish the Device Type before creating a device from it.
 
 ## 2. Build and upload
