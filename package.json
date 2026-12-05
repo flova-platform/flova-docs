@@ -11,7 +11,7 @@
     "prepare": "husky"
   },
   "dependencies": {
-    "cn": "^0.4.0",
+    "cn": "^0.5.2",
     "fumadocs-core": "16.17.1",
     "fumadocs-mdx": "15.4.7",
     "fumadocs-ui": "npm:@fumadocs/base-ui@16.17.1",
