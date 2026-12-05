@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: flova-docs-production
+  group: ${{ github.event_name == 'pull_request' && format('flova-docs-pr-{0}', github.event.pull_request.number) || 'flova-docs-production' }}
   cancel-in-progress: false
 
 env:
