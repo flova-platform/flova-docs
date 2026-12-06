@@ -8,23 +8,23 @@ input, and some organize other widgets. Add one from **Widgets**, place it on
 the canvas, then configure content, data, appearance, and behavior in the
 Inspector.
 
-| Category | Widgets | Use it for |
-| --- | --- | --- |
-| Layout | Area, Stack, Grid, Repeater | Grouping content and repeatable structure. |
-| Content | Text, Icon, Image, HTML Widget | Labels, images, icons, and custom presentation. |
-| Data | Gauge, Chart, Table, Alarm list | Current values, history, query results, and alarms. |
-| Input | Toggle, Slider, Color, Countdown, Select, Number, Duration, Text Input, Button | User input and device commands. |
-| Navigation | Navigation | Moving between pages or opening a navigation surface. |
-| Overlay | Sheet, Drawer | Content above the current page. |
+| Category   | Widgets                                                                        | Use it for                                            |
+| ---------- | ------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| Layout     | Area, Stack, Grid, Repeater                                                    | Grouping content and repeatable structure.            |
+| Content    | Text, Icon, Image, HTML Widget                                                 | Labels, images, icons, and custom presentation.       |
+| Data       | Gauge, Chart, Table, Alarm list                                                | Current values, history, query results, and alarms.   |
+| Input      | Toggle, Slider, Color, Countdown, Select, Number, Duration, Text Input, Button | User input and device commands.                       |
+| Navigation | Navigation                                                                     | Moving between pages or opening a navigation surface. |
+| Overlay    | Sheet, Drawer                                                                  | Content above the current page.                       |
 
-| Widget | Good starting point | Common requirement |
-| --- | --- | --- |
-| Gauge | Current numeric or boolean value | A compatible binding and useful range. |
-| Chart | Telemetry over a time range | One or more series and a supported source. |
-| Table | Query results | A saved FlovaQL query and column configuration. |
-| Alarm list | Device alarms and events | Scope and display options. |
-| Text | Title, label, or description | Text content and optional binding. |
-| Image | Product or device imagery | An uploaded asset or supported URL. |
+| Widget     | Good starting point              | Common requirement                              |
+| ---------- | -------------------------------- | ----------------------------------------------- |
+| Gauge      | Current numeric or boolean value | A compatible binding and useful range.          |
+| Chart      | Telemetry over a time range      | One or more series and a supported source.      |
+| Table      | Query results                    | A saved FlovaQL query and column configuration. |
+| Alarm list | Device alarms and events         | Scope and display options.                      |
+| Text       | Title, label, or description     | Text content and optional binding.              |
+| Image      | Product or device imagery        | An uploaded asset or supported URL.             |
 
 Match input widgets to the datastream. Use Toggle for boolean values, Slider
 or Number Control for numbers, Select for enums, Color for RGB commands,
@@ -40,26 +40,58 @@ Studio binding.
 The HTML Widget accepts sandboxed HTML, CSS, and JavaScript. Parent Studio
 styles do not cascade into it, so keep required styles inside the widget.
 
-Connected values are exposed through window.FlovaBridge. Binding slots are
-indexed as input_0 through input_7.
+In **Data Binding**, connect up to eight datastreams to the HTML widget. Read
+them through `window.FlovaBridge` using the **Bridge index** shown beside each
+connected input. Only connected inputs count: if just Input 5 is connected,
+read it with `getValue(0)`. Adding or removing an earlier binding can change
+later indices.
 
-~~~html
+```html
+<output id="value">Waiting for data…</output>
 <script>
   const bridge = window.FlovaBridge;
+  const output = document.querySelector("#value");
+  const render = ({ value }) => {
+    output.textContent = String(value ?? "—");
+  };
   bridge.setCallbacks({
     onValueUpdated: (item) => {
-      document.querySelector("#value").textContent = String(item?.value ?? "");
+      if (item.index === 0) render(item);
     },
   });
-  bridge.getValue(0).then((item) => {
-    document.querySelector("#value").textContent = String(item?.value ?? "");
-  });
+  bridge
+    .getValue(0)
+    .then(render)
+    .catch((error) => {
+      output.textContent = error.message;
+    });
 </script>
-~~~
+```
+
+### Plot datastream history
+
+For a custom chart, call `getHistory` for each datastream you want to plot:
+
+```js
+window.FlovaBridge.getHistory(0, { range: "6h" })
+  .then(({ points, preview, unit }) => renderSeries(points, { preview, unit }))
+  .catch(showError);
+```
+
+Pass the points to your chart renderer. Each has an ISO timestamp (`timestamp`)
+and a number or boolean (`value`). The response contains at most 250 points,
+which may represent aggregated buckets. Check `truncated` for a partial return
+and handle an empty `points` array. The range ends at the time of the request:
+choose `1m`, `10m`, `30m`, `1h` (default), `6h`, `24h`, `7d`, or `30d`.
+
+Design and Studio Preview use sample history (`preview: true`). Check the
+published dashboard for real history. This API reads only the widget's bound
+datastreams; it doesn't read another Chart widget or saved query results. Catch
+rejected history calls so the chart can show when history isn't available.
 
 The widget cannot use network requests, storage, forms, external scripts,
-arbitrary stylesheets, or frames. Use `onError` to surface rejected bridge
-calls. `getValues()`, `getTheme()`, and `onThemeUpdated` are available when the
+arbitrary stylesheets, or frames. Use `onError` for widget runtime errors.
+`getValues()`, `getTheme()`, and `onThemeUpdated` are available when the
 widget needs all inputs or theme updates.
 
 Keep custom HTML self-contained. Test it in preview with the intended binding,
