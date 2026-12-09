@@ -106,6 +106,38 @@ range. Requests for different indices can run in parallel.
   current request finishes. Only display results for the selected range, and
   clear the loading flag whether the request succeeds or fails.
 
+### Expand a widget
+
+Add an **Expand** button to give a chart, map, or table more room. Call
+`requestExpand()` directly from the button's click handler:
+
+```html
+<button id="expand" type="button">Expand</button>
+<output id="expand-status" aria-live="polite"></output>
+<script>
+  const expand = document.querySelector("#expand");
+  const status = document.querySelector("#expand-status");
+  const bridge = window.FlovaBridge;
+
+  if (!bridge?.requestExpand) expand.hidden = true;
+
+  expand.addEventListener("click", async () => {
+    status.textContent = "";
+    try {
+      await bridge.requestExpand();
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  });
+</script>
+```
+
+Test in **Preview** or a published dashboard. Flova opens an app-sized dialog
+with a **Close expanded widget** button. The widget keeps its state when opened
+or closed. Use responsive CSS so the content makes use of the extra space.
+Expansion is unavailable in Design and may be unavailable in older apps or
+browsers.
+
 ### Sandbox limits and testing
 
 The widget cannot use network requests, storage, forms, external scripts,

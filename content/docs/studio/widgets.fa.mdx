@@ -107,6 +107,38 @@ window.FlovaBridge.getHistory(0, { range: "6h" })
   تاریخچهٔ همان بازه را بخوانید. فقط نتیجهٔ بازهٔ انتخاب‌شده را نمایش دهید و
   چه درخواست موفق شود و چه خطا بدهد، وضعیت «در حال بارگذاری» را پاک کنید.
 
+### بزرگ‌کردن ویجت
+
+برای اینکه نمودار، نقشه یا جدول فضای بیشتری داشته باشد، دکمهٔ **بزرگ‌نمایی**
+اضافه کنید. `requestExpand()` را مستقیماً در پاسخ به کلیک دکمه فراخوانی کنید:
+
+```html
+<button id="expand" type="button">بزرگ‌نمایی</button>
+<output id="expand-status" aria-live="polite"></output>
+<script>
+  const expand = document.querySelector("#expand");
+  const status = document.querySelector("#expand-status");
+  const bridge = window.FlovaBridge;
+
+  if (!bridge?.requestExpand) expand.hidden = true;
+
+  expand.addEventListener("click", async () => {
+    status.textContent = "";
+    try {
+      await bridge.requestExpand();
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  });
+</script>
+```
+
+این دکمه را در **پیش‌نمایش** یا داشبورد منتشرشده امتحان کنید. Flova نمایی به
+اندازهٔ صفحهٔ برنامه، با دکمهٔ **بستن نمای بزرگ**، باز می‌کند. باز و بسته شدن
+این نما وضعیت ویجت را تغییر نمی‌دهد. برای استفاده از فضای بیشتر، از CSS
+واکنش‌گرا استفاده کنید. این قابلیت در حالت طراحی در دسترس نیست و ممکن است در
+نسخه‌های قدیمی برنامه یا مرورگر هم در دسترس نباشد.
+
 ### محدودیت‌های محیط اجرا و آزمایش
 
 این ویجت به شبکه، فضای ذخیره‌سازی، فرم، اسکریپت بیرونی، شیوه‌نامهٔ بیرونی یا
