@@ -89,13 +89,34 @@ published dashboard for real history. This API reads only the widget's bound
 datastreams; it doesn't read another Chart widget or saved query results. Catch
 rejected history calls so the chart can show when history isn't available.
 
+### Refresh history without overlapping requests
+
+The bridge allows one pending `getHistory()` request per input index in each
+widget. A second request for the same index is rejected with
+`History is already loading for this input`, even if it asks for a different
+range. Requests for different indices can run in parallel.
+
+- **Keep live values separate from history.** Use `onValueUpdated` to update the
+  current reading. The callback can also receive the initial value when the
+  widget connects, so calling `getHistory()` there can overlap with the initial
+  history load. If you need automatic history refreshes, limit how often they
+  run and wait for the previous request to finish.
+- **Keep the latest range selection.** If someone changes the range while
+  history is loading, remember the latest selection and request it after the
+  current request finishes. Only display results for the selected range, and
+  clear the loading flag whether the request succeeds or fails.
+
+### Sandbox limits and testing
+
 The widget cannot use network requests, storage, forms, external scripts,
 arbitrary stylesheets, or frames. Use `onError` for widget runtime errors.
 `getValues()`, `getTheme()`, and `onThemeUpdated` are available when the
 widget needs all inputs or theme updates.
 
-Keep custom HTML self-contained. Test it in preview with the intended binding,
-then check the published dashboard.
+Keep custom HTML self-contained. Check the layout and bindings in Studio Preview,
+then test the published dashboard in the PWA with real device data. For history
+widgets, check the initial load, change ranges quickly, and verify that live
+updates don't interrupt a history request.
 
 ## Add a widget
 
