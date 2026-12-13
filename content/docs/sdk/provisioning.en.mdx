@@ -25,8 +25,17 @@ join `Flova-Setup-*` when prompted, and open the link supplied by Flova. Opening
 accepts setup, return to the internet and verify that it comes online.
 
 The setup network is open by default. For production use a device-unique
-8–63-character WPA password. ESP32 BLE variants require a device-unique proof
-of possession; do not enable unauthenticated BLE setup in production.
+8–63-character WPA password.
+
+## Bluetooth on ESP32
+
+**Developers** — Choose Bluetooth (BLE) when creating the template. Add up to four read/write state controls to the device card and enable BLE on the controls that should work offline. Publish the template. Use the Bluetooth LED example in Console IDE, select the template and upload over USB. For an existing device, select its name before upload. Keep calling `device.run()` while the board awaits preparation.
+
+For PlatformIO, install the SDK CLI with `pipx install ./tools/flova` from the SDK checkout. Add `extra_scripts = post:<sdk-path>/scripts/prepare_ble.py` to the environment. Run `flova login` with an organization API key with `templates:read`, `devices:write` and `provisioning:write`, then `flova project link`. Use `flova prepare --port PORT` to retry without uploading again.
+
+**Owners** — Scan the activation QR in Flova Studio on Android, allow nearby devices, select Wi-Fi and enter its password. Wait until the device is online. Sign in online once on a replacement phone. Enabled controls work nearby after 15 seconds without a cloud connection. Return to the app online to refresh access.
+
+**Manufacturers** — Use the same firmware for each board. Prepare each unit over trusted USB and attach its own activation QR privately to the matching unit. Old manual-code firmware requires a managed firmware update and preparation. Revocation cannot reach an offline board immediately. For transfer, use the erased and reflashed board with the USB transfer action and verify the new QR before handover.
 
 The handoff contains the deployment's Link URL and a short-lived token. The
 device uses it to bootstrap and stores the resulting session. Do not commit
