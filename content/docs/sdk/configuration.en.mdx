@@ -13,7 +13,7 @@ Managed ESP builds default to zero settings. Set `-DFLOVA_PARAMETER_CAPACITY=2`
 for the example below across the firmware build. Reserve one slot for each
 setting. Ordinary telemetry and commands work immediately after authentication.
 Remote settings, offline guardrails and BLE controls share a separate durable
-policy transfer. Upgrade Engine and firmware together for Link v2.
+policy transfer.
 
 ```cpp
 auto dryThreshold = FLOVA_SETTING(device, double, "dry_threshold", 35.0);
