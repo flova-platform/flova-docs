@@ -31,13 +31,20 @@ The setup network is open by default. For production use a device-unique
 
 **Build the firmware.** Publish a Bluetooth template and create a device to get its activation QR. Enable nearby access for up to four read/write state controls on its card. The Bluetooth LED example uses the Boolean key `LED`. Upload the same firmware to each board with Console IDE, PlatformIO or Arduino IDE. Keep calling `device.run()`.
 
-**Pair the board.** With automatic enrollment firmware, the ESP32 starts advertising and flashes its pairing LED on first boot. Use `device.begin()` for GPIO 2 or `device.begin(pin)` for another active-high LED. Each unit needs a visible indicator. Keep it in view only of the person setting it up.
+**Connect a device.** In Flova App on Android, enter the activation code or scan its QR and name the device. Allow nearby device access, select your device, choose Wi-Fi and tap **Connect**. You can also enter a hidden network name. No camera or button is needed for Bluetooth pairing.
 
-1. In Flova App on Android, scan the device's activation QR and give it a name.
-2. Allow nearby devices and camera access. Center the blinking LED in the circle and hold still for up to 40 seconds. Avoid reflections and other bright lights.
-3. Select Wi-Fi, enter its password and wait for the device to come online.
+**Choose a first-time setup policy.** `device.begin()` allows first enrollment whenever the device is unclaimed. Any nearby user with a valid setup session could claim it first. For a product that requires physical approval or a limited setup window, pass your own non-blocking `bool` function as the second argument. It runs on the Bluetooth task before a new enrollment. It does not replace the existing owner checks.
 
-If pairing times out, reopen setup for the same device. Power cycling an unpaired board starts a fresh signal. The phone verifies the light before sending Wi-Fi credentials. A replacement phone must sign in online once. Enabled controls work nearby after 15 seconds without a cloud connection.
+```cpp
+// Optional: allow a new claim only while your chosen input is held low.
+bool allowSetup() { return digitalRead(setupPin) == LOW; }
+// In setup(), after configuring setupPin as INPUT_PULLUP:
+device.begin(-1, allowSetup);
+```
+
+The first argument is an optional active-high status LED pin. Omit it or pass `-1` to manage indicators yourself. `device.begin(2)` uses GPIO 2 for slow blinking while waiting, fast blinking while joining Wi-Fi, and three flashes on failure. After setup the application controls it.
+
+A replacement phone must sign in online once. Enabled controls work nearby after 15 seconds without a cloud connection.
 
 Before transferring an enrolled board, complete a factory reset while connected and wait for device confirmation. An offline board cannot immediately revoke previously granted access. Already paired boards retain their credentials when firmware is updated.
 
