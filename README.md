@@ -16,7 +16,7 @@ Machine-readable documentation:
 ## Local development
 
 ```bash
-npm run dev
+bun run dev
 ```
 
 Open `http://localhost:3000`.
@@ -24,9 +24,9 @@ Open `http://localhost:3000`.
 ## Checks
 
 ```bash
-npm ci
-npm run types:check
-npm run build
+bun install --frozen-lockfile
+bun run types:check
+bun run build
 ```
 
 The build writes the static site to `out/`.

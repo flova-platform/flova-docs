@@ -24,13 +24,12 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-      - uses: actions/setup-node@v4
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run types:check
-      - run: npm run build
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - run: bun run types:check
+      - run: bun run build
       - name: Validate production Compose
         run: |
           env_file="$RUNNER_TEMP/flova-docs-compose.env"

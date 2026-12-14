@@ -1,4 +1,5 @@
 {
+  "packageManager": "bun@1.4.5",
   "name": "flova-docs",
   "version": "1.2.0",
   "private": true,
@@ -7,7 +8,7 @@
     "dev": "next dev",
     "start": "serve out",
     "types:check": "next typegen && tsc --noEmit",
-    "check": "npm run types:check && npm run build",
+    "check": "bun run types:check && bun run build",
     "prepare": "husky"
   },
   "dependencies": {
