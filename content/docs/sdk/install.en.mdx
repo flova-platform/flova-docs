@@ -194,7 +194,7 @@ After installation, check the following before debugging application logic:
 2. The selected serial port changes when you unplug and reconnect the board.
 3. The project can compile an empty sketch with `#include <FlovaSDK.h>`.
 4. The selected target matches the class in the sketch.
-5. The device has a published template before it tries to bind datastreams.
+5. The device has a published template with matching datastream keys.
 
 If the library is found but the board does not connect, inspect Wi-Fi readiness,
 time or TLS readiness, provisioning state, and the device status separately.

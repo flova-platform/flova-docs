@@ -16,8 +16,8 @@ auto relay = FLOVA_DATASTREAM(device, bool, "relay");
 ```
 
 در هستهٔ قابل‌حمل، از `device.datastream<bool>("relay")` استفاده کنید.
-پیش از `begin()`، Handler یا سیاست ثبت کنید یا Handle نوع‌دار بگیرید؛ SDK هنگام اتصال، کلیدها را
-با قالب منتشرشده پیوند می‌دهد. تعریف در Firmware به‌تنهایی، بدون کلید متناظر
+پیش از `begin()`، Handler یا سیاست ثبت کنید یا Handle نوع‌دار بگیرید؛ Engine هنگام دریافت گزارش، کلیدها را
+با قالب منتشرشده بررسی می‌کند. تعریف در Firmware به‌تنهایی، بدون کلید متناظر
 در قالب، دیتاستریم را در کنسول نمایش نمی‌دهد. تفاوت Handleها را در
 [`FLOVA_DATASTREAM`](../reference/#flova_datastream) ببینید.
 

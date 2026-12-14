@@ -23,8 +23,8 @@ auto relay = device.datastream<bool>("relay");
 ```
 
 Resolve streams before `begin()` by registering a handler, configuring a
-policy, or requesting a typed handle. The SDK binds the declared keys when the
-device connects to the published template. See [`FLOVA_DATASTREAM`](../reference/#flova_datastream)
+policy, or requesting a typed handle. Engine checks each key against the published template
+when a report arrives. See [`FLOVA_DATASTREAM`](../reference/#flova_datastream)
 for the distinction between lazy and typed handles.
 
 ## Four directions of state

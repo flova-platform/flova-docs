@@ -66,7 +66,7 @@ void loop() {
 
 ### `FLOVA_DATASTREAM`
 
-`FLOVA_DATASTREAM(device, T, key)` calls `device.stream<T>(key)`. Use `bool`, `int64_t`, `float`, `double`, or `flova::Text` for `T`. On managed ESP and Linux, constructing the helper does not register a descriptor or touch storage until first use. Direct typed handles resolve when requested. Register handlers and configure policies before [`begin()`](#begin) so the runtime can bind those declarations.
+`FLOVA_DATASTREAM(device, T, key)` calls `device.stream<T>(key)`. Use `bool`, `int64_t`, `float`, `double`, or `flova::Text` for `T`. On managed ESP and Linux, constructing the helper does not register a descriptor or touch storage until first use. Direct typed handles resolve when requested. Register handlers and configure policies before [`begin()`](#begin).
 
 ```cpp
 auto count = FLOVA_DATASTREAM(device, int64_t, "count");
@@ -74,7 +74,7 @@ auto label = device.stream<flova::Text>("label");
 auto relayHandle = device.datastream<bool>("relay"); // ESP or portable Device
 ```
 
-Linux uses `stream<T>()` or `flovaDatastream<T>()`. The lazy wrapper's `key()` returns the declaration key (keep the key string alive); the typed handle offers [`valid()`, `bound()`, and `snapshot()`](#typed-handle-inspection).
+Linux uses `stream<T>()` or `flovaDatastream<T>()`. The lazy wrapper's `key()` returns the declaration key (keep the key string alive); the typed handle offers [`valid()` and `snapshot()`](#typed-handle-inspection).
 
 ### `FLOVA_WRITE`
 
@@ -188,12 +188,11 @@ To create a warning for a particular code and device, use the workspace
 
 ## Typed handle inspection
 
-`valid()`, `bound()`, and `snapshot()` belong to `flova::Datastream<T>`, not the lazy `FlovaDatastream<T, Client>` wrapper. `key()` belongs to the lazy wrapper.
+`valid()` and `snapshot()` belong to `flova::Datastream<T>`, not the lazy `FlovaDatastream<T, Client>` wrapper. `key()` belongs to the lazy wrapper.
 
 | Method                      | Example                                      | What it returns                                                                                                                                                                        |
 | --------------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `valid()`                   | `if (!relayHandle.valid()) return;`          | A usable local slot exists. Invalid keys, type conflicts, or exhausted capacity can prevent registration.                                                                              |
-| `bound()`                   | `if (!relayHandle.bound()) return;`          | The slot has a runtime ID; it does not prove an active connection.                                                                                                                     |
 | `snapshot()`                | `const auto state = relayHandle.snapshot();` | A copy of `value`, `hasValue`, `updatedAt` (device clock milliseconds), `origin`, `quality`, `dirty` (pending outbound state) and `revision`. Check `hasValue` before using the value. |
 | `key()` (lazy wrapper only) | `Serial.println(relay.key());`               | The borrowed declaration key, even before registration.                                                                                                                                |
 
@@ -251,7 +250,7 @@ if (text.valid() && !text.empty() && flova::parseRgbHex(text, color)) {
 
 ### `begin()`
 
-Returns `bool`. Call once during startup after registering handlers and policies. A true return starts the lifecycle; it does not guarantee a connection or stream binding. With explicit `FlovaClient`, `begin(false)` (default) waits for an application handoff; `begin(true)` enables the configured managed setup path.
+Returns `bool`. Call once during startup after registering handlers and policies. A true return starts the lifecycle; it does not guarantee a connection. With explicit `FlovaClient`, `begin(false)` (default) waits for an application handoff; `begin(true)` enables the configured managed setup path.
 
 ```cpp
 started = device.begin();
@@ -273,7 +272,7 @@ void loop() {
 | Method               | Where                                                       | Example and meaning                                                                                                                                            |
 | -------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `connected()`        | ESP facades, `FlovaClient`, Linux                           | `const bool linkUp = device.connected();` — current Link connection, not stream readiness.                                                                     |
-| `ready()`            | All device runtimes                                         | `if (device.ready()) Serial.println("Runtime ready");` — runtime startup and datastream binding are complete and Link is connected.                            |
+| `ready()`            | All device runtimes                                         | `if (device.ready()) Serial.println("Runtime ready");` — the runtime has started and Link is authenticated.                                                    |
 | `networkConnected()` | Managed, application-owned BLE, `FlovaClient`               | `const bool networkUp = device.networkConnected();` — the network adapter is connected.                                                                        |
 | `tlsReady()`         | Same as `networkConnected()`                                | `const bool clockReady = device.tlsReady();` — TLS clock bootstrap is ready; not a completed handshake.                                                        |
 | `runtimeReady()`     | Same as `networkConnected()`                                | `const bool inRuntime = device.runtimeReady();` — Arduino lifecycle is in `Runtime`, even if Link is not ready.                                                |
@@ -351,7 +350,7 @@ See [Firmware lifecycle](../lifecycle/) for update and shutdown checks, includin
 
 ## Portable runtime and adapter APIs
 
-`core` below is a `flova::Device`. Use typed handles in ordinary application code. An adapter that already has a bound ID can use the ID-based API without creating another handle.
+`core` below is a `flova::Device`. Use typed handles in ordinary application code. An adapter that already has a local slot ID can use the ID-based API without creating another handle.
 
 | Method                                                              | Example                                                                                                                                                            | Behavior                                                                                                                                                                                  |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -365,7 +364,7 @@ See [Firmware lifecycle](../lifecycle/) for update and shutdown checks, includin
 | `setWriteHandler(id, callback, context)` / `clearWriteHandler(...)` | `if (!core.setWriteHandler(id, applyValue, context)) return;` / `const bool cleared = core.clearWriteHandler(id, applyValue, context);`                            | Set an ID-based `WriteResult(void*, const Value&)` callback. Clearing requires the same callback and context; use `tryOnWrite` when you have a typed handle instead.                      |
 | `setFactoryResetHandler(handler, context)`                          | `core.setFactoryResetHandler(resetFromCommand, context);`                                                                                                          | Register the board's `WriteResult(void*, const char*)` callback for authorized reset commands, receiving the command ID.                                                                  |
 | `validateConfigurationUnit(unit)` / `applyConfigurationUnit(unit)`  | `if (core.validateConfigurationUnit(unit)) { const bool applied = core.applyConfigurationUnit(unit); /* handle failure */ }`                                       | Adapter boundary for one schema-decoded, validated unit. Use the SDK's configuration lifecycle for whole images; this is not a transaction.                                               |
-| `detachLink()`                                                      | `core.detachLink();`                                                                                                                                               | Stop application polling first, then unregister receiver and binding callbacks before releasing a borrowed Link. The destructor also detaches.                                            |
+| `detachLink()`                                                      | `core.detachLink();`                                                                                                                                               | Stop application polling first, then unregister receiver and key callbacks before releasing a borrowed Link. The destructor also detaches.                                                |
 
 Managed ESP also offers `report(key, value)` (returns only local acceptance). Its key helpers and their Linux subset are useful for code that implements the stream wrapper contract; prefer typed handles for application code:
 

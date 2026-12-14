@@ -79,17 +79,17 @@ auto relay = device.datastream<bool>("relay");
 The snippet assumes four application-owned service objects. Start with one
 Boolean stream and implement each service against your board:
 
-| Service          | What the implementation must do                                                                                                                            |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `flova::Link`    | Bind declared keys to the IDs supplied by the Link endpoint. Queue bounded input and deliver it from `poll()`; never drive GPIO from a transport callback. |
-| `flova::Storage` | Report real read/write/remove outcomes. For durable features, verify saved data survives reboot; a stub that returns success is not durable storage.       |
-| `flova::Clock`   | Return monotonic milliseconds for elapsed time. Report UTC valid only after synchronization if you supply UTC.                                             |
-| `flova::Logger`  | Send short diagnostics to a board-owned sink without printing secrets.                                                                                     |
+| Service          | What the implementation must do                                                                                                                             |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `flova::Link`    | Encode local slots as keys and resolve incoming keys locally. Queue bounded input and deliver it from `poll()`; never drive GPIO from a transport callback. |
+| `flova::Storage` | Report real read/write/remove outcomes. For durable features, verify saved data survives reboot; a stub that returns success is not durable storage.        |
+| `flova::Clock`   | Return monotonic milliseconds for elapsed time. Report UTC valid only after synchronization if you supply UTC.                                              |
+| `flova::Logger`  | Send short diagnostics to a board-owned sink without printing secrets.                                                                                      |
 
 Register a handler on `relay` before `device.begin()`. First verify a local
 `relay.write(true)`, then send the same command over your Link and verify that
 `device.run()` invokes the same handler. This separates a hardware adapter
-problem from a transport or binding problem.
+problem from a transport or key mismatch.
 
 The transport can be a network connection or a gateway such as serial, CAN,
 BLE, or another bounded carrier. Keep the carrier adapter separate from the

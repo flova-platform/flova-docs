@@ -74,7 +74,7 @@ auto label = device.stream<flova::Text>("label");
 auto relayHandle = device.datastream<bool>("relay"); // ESP or portable Device
 ```
 
-در Linux از `stream<T>()` یا `flovaDatastream<T>()` استفاده کنید. `key()` روی Helper کلید را برمی‌گرداند؛ رشته را معتبر نگه دارید. برای `valid()`، `bound()` و `snapshot()` از [Handle نوع‌دار](#typed-handle-inspection) استفاده کنید.
+در Linux از `stream<T>()` یا `flovaDatastream<T>()` استفاده کنید. `key()` روی Helper کلید را برمی‌گرداند؛ رشته را معتبر نگه دارید. برای `valid()` و `snapshot()` از [Handle نوع‌دار](#typed-handle-inspection) استفاده کنید.
 
 ### `FLOVA_WRITE`
 
@@ -194,7 +194,6 @@ FLOVA_LOG_EVENT(device, "temperature_high", "Temperature exceeded 80 C");
 | متد          | نمونه                                        | نتیجه                                                                                                                                                             |
 | ------------ | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `valid()`    | `if (!relayHandle.valid()) return;`          | وجود Slot معتبر؛ کلید نامعتبر، تضاد نوع یا ظرفیت پر می‌تواند مانع ثبت شود.                                                                                        |
-| `bound()`    | `if (!relayHandle.bound()) return;`          | Handle شناسهٔ Runtime دارد؛ اتصال فعال را ثابت نمی‌کند.                                                                                                            |
 | `snapshot()` | `const auto state = relayHandle.snapshot();` | کپی `value`، `hasValue`، `updatedAt` (میلی‌ثانیهٔ ساعت دستگاه)، `origin`، `quality`، `dirty` (وضعیت در انتظار ارسال) و `revision`. ابتدا `hasValue` را بررسی کنید. |
 | `key()`      | `Serial.println(relay.key());`               | کلید قرض‌گرفته‌شدهٔ Helper، حتی پیش از ثبت.                                                                                                                        |
 
@@ -252,7 +251,7 @@ if (text.valid() && !text.empty() && flova::parseRgbHex(text, color)) {
 
 ### `begin()`
 
-پس از ثبت Handlerها و سیاست‌ها، یک‌بار در شروع فراخوانی کنید. `true` یعنی چرخهٔ اجرا شروع شد، نه اینکه دستگاه وصل یا دیتاستریم‌ها پیوند داده شدند. در `FlovaClient`، `begin(false)` (پیش‌فرض) منتظر Handoff برنامه می‌ماند و `begin(true)` مسیر راه‌اندازی مدیریت‌شدهٔ تنظیم‌شده را فعال می‌کند.
+پس از ثبت Handlerها و سیاست‌ها، یک‌بار در شروع فراخوانی کنید. `true` یعنی چرخهٔ اجرا شروع شد، نه اینکه دستگاه وصل. در `FlovaClient`، `begin(false)` (پیش‌فرض) منتظر Handoff برنامه می‌ماند و `begin(true)` مسیر راه‌اندازی مدیریت‌شدهٔ تنظیم‌شده را فعال می‌کند.
 
 ```cpp
 started = device.begin();
@@ -274,7 +273,7 @@ void loop() {
 | متد                  | هدف‌ها                                                               | نمونه و معنی                                                                                                                                                    |
 | -------------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `connected()`        | Facadeهای ESP، `FlovaClient` و Linux                                 | `const bool linkUp = device.connected();` — وضعیت Link، نه آمادگی دیتاستریم.                                                                                    |
-| `ready()`            | همهٔ Runtimeها                                                        | `if (device.ready()) Serial.println("Runtime ready");` — شروع، پیوند دیتاستریم و اتصال Link کامل شده‌اند.                                                       |
+| `ready()`            | همهٔ Runtimeها                                                        | `if (device.ready()) Serial.println("Runtime ready");` — شروع و اتصال Link کامل شده‌اند.                                                                        |
 | `networkConnected()` | ESP مدیریت‌شده، BLE تحت مالکیت برنامه و `FlovaClient`                | `const bool networkUp = device.networkConnected();` — اتصال Adapter شبکه.                                                                                       |
 | `tlsReady()`         | همان هدف‌های `networkConnected()`                                    | `const bool clockReady = device.tlsReady();` — آماده بودن ساعت TLS، نه پایان Handshake.                                                                         |
 | `runtimeReady()`     | همان هدف‌های `networkConnected()`                                    | `const bool inRuntime = device.runtimeReady();` — چرخهٔ اجرا در `Runtime` است، حتی اگر Link آماده نباشد.                                                         |
@@ -350,7 +349,7 @@ void markRestart(void* context, FlovaRestartReason) {
 
 ## API هستهٔ قابل‌حمل و Adapter [#portable-runtime-and-adapter-apis]
 
-در نمونه‌ها `core` از نوع `flova::Device` است. در کد عادی Handle نوع‌دار را ترجیح دهید؛ Adapter دارای شناسهٔ پیوندخورده می‌تواند مستقیماً از API مبتنی بر شناسه استفاده کند.
+در نمونه‌ها `core` از نوع `flova::Device` است. در کد عادی Handle نوع‌دار را ترجیح دهید؛ Adapter دارای شناسهٔ محلی می‌تواند مستقیماً از API مبتنی بر شناسه استفاده کند.
 
 | متد                                                                 | نمونه                                                                                                                                                  | رفتار                                                                                                                                                                 |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

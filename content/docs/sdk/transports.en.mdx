@@ -20,7 +20,7 @@ types, and handlers independent of network setup.
 ## Flova Link
 
 Use Flova Link for native SDK integrations. Link handles authentication,
-datastream binding, commands, reports, configuration, and reconnection. The
+keyed datastream messages, commands, reports, configuration, and reconnection. The
 managed ESP facade uses MQTT over TLS internally; you do not supply a broker
 client. If you supply your own
 Link implementation, use `FlovaEsp32WithLink` or `FlovaEsp8266WithLink`; the
