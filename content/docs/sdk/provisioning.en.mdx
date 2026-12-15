@@ -18,7 +18,7 @@ identity and connect without repeating the first-boot flow.
 
 ## Custom applications
 
-With `FlovaEsp32` or `FlovaEsp8266`, the SDK manages Wi-Fi and SoftAP setup;
+With `FlovaEsp32` or `FlovaEsp8266`, set `FLOVA_ENABLE_SOFTAP=1` to enable managed hotspot setup;
 the sketch owns GPIO and application behavior. Start device setup in Flova,
 join `Flova-Setup-*` when prompted, and open the link supplied by Flova. Opening
 `/setup` directly does not complete first-time provisioning. Once the device
@@ -26,6 +26,34 @@ accepts setup, return to the internet and verify that it comes online.
 
 The setup network is open by default. For production use a device-unique
 8–63-character WPA password.
+
+## Setup names
+
+Define either name before the first Flova header. Both settings are optional.
+Each transport uses its own setting. Defining both does not enable another transport.
+
+```cpp
+#define FLOVA_ENABLE_BLE_PROVISIONING 1
+#define FLOVA_ENABLE_SOFTAP 1
+#define FLOVA_BLE_NAME "Desk Lamp"
+#define FLOVA_SOFTAP_NAME "Desk Lamp"
+#include <FlovaEsp32Ble.h>
+```
+
+With `FlovaEsp32Ble`, these two feature flags offer both setup methods on a fresh board.
+The first accepted handoff closes both. A hotspot claim does not pair a phone for nearby control.
+The hotspot is open unless you set `FLOVA_SETUP_PASSWORD` (8–63 characters).
+
+For SoftAP-only sketches, enable just `FLOVA_ENABLE_SOFTAP` and include `<FlovaSDK.h>` instead. Use 1–22 UTF-8 bytes for
+the Bluetooth name and 1–13 for SoftAP. The SDK reserves space for
+the SoftAP prefix and a six-digit hexadecimal code derived from the unit's hardware address.
+For example, Bluetooth advertises `Desk Lamp-A01863`. Flova shows **Desk Lamp** with code **A01863**, while the setup
+network appears as `Flova-Setup-Desk Lamp-a01863`.
+
+Print the code on the product to help users distinguish identical units. Signal
+strength can change as the phone moves. Neither the name nor the code proves
+ownership. Already paired Bluetooth devices keep their account-specific discovery
+names. Omitting a setting preserves the original advertising format.
 
 ## Bluetooth on ESP32
 
@@ -44,7 +72,7 @@ device.begin(-1, allowSetup);
 
 The first argument is an optional active-high status LED pin. Omit it or pass `-1` to manage indicators yourself. `device.begin(2)` uses GPIO 2 for slow blinking while waiting, fast blinking while joining Wi-Fi, and three flashes on failure. After setup the application controls it.
 
-A replacement phone must sign in online once. Enabled controls work nearby after 15 seconds without a cloud connection.
+On a replacement phone, sign in online once to sync Bluetooth access. For nearby control while the board stays connected to Flova, build the SDK’s `esp32-local-control` PlatformIO environment. It uses NimBLE-Arduino 1.4.3 for local commands and keeps the existing encrypted setup flow. Profiles without `FLOVA_NIMBLE_CONTROL` only start nearby control after the board has been offline for 15 seconds.
 
 Before transferring an enrolled board, complete a factory reset while connected and wait for device confirmation. An offline board cannot immediately revoke previously granted access. Already paired boards retain their credentials when firmware is updated.
 
