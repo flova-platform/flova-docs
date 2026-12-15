@@ -41,13 +41,11 @@ Device Secret و Payload حساس کامل را هرگز Log نکنید.
 
 ## OTA
 
-Console یک Firmware Release می‌گیرد، Target و اندازهٔ Image را بررسی می‌کند
-و آن را برای Deviceهای سازگار در یک Rollout می‌فرستد. Firmware باید OTA
-Capability و Boot Layout متناسب با همان Target را داشته باشد.
+برای دریافت به‌روزرسانی از راه دور روی ESP32 یا ESP8266، پیش از اولین هدر Flova مقدار `FLOVA_ENABLE_OTA` را `1` بگذارید. SDK به‌طور پیش‌فرض نصب‌کننده را در فریم‌ور قرار نمی‌دهد. اگر فریم‌ور روی برد نصب‌کننده ندارد، فراخوانی `device.enableOta(true)` کافی نیست. ابتدا نسخه‌ای را که نصب‌کننده دارد با کابل USB روی برد بریزید.
 
-Imageهای Firmware در ESP32 از Boot Layout پشتیبانی‌شدهٔ Target استفاده
-می‌کنند. OTA در ESP8266 از Staged Copy استفاده می‌کند و Rollback خودکار
-ندارد؛ برای Boot ناموفق پس از Update، مسیر Upload سیمی را نگه دارید.
+کنسول پیش از ارسال به‌روزرسانی، نوع برد و اندازهٔ فایل فریم‌ور را بررسی می‌کند. مطمئن شوید چیدمان بوتی که فریم‌ور گزارش می‌دهد با چیدمان واقعی برد یکسان است.
+
+در ESP32 چیدمان پارتیشن‌های برد را بررسی کنید. برای ESP8266 از [نمونهٔ کپی مرحله‌ای](https://github.com/flova-platform/flova-sdk/tree/main/examples/esp8266-touch-test-ota) با پروفایل `esp8266-staged-copy` استفاده کنید. ESP8266 به‌طور خودکار به نسخهٔ قبلی برنمی‌گردد. اگر برد پس از به‌روزرسانی بالا نیاید، برای بازیابی آن به اتصال سیمی نیاز دارید.
 
 Upload شدن OTA، تمام شدن Rollout و Connection زمان اجرا پس از Restart سه
 بررسی جدا هستند. بعد از Update، Timeline Device، Metadata Version فعلی،

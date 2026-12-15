@@ -19,6 +19,8 @@ Use an ESP32 with an LED on GPIO2 (active high), or connect an LED through a sui
 
 The examples use `FlovaEsp32` or `FlovaEsp8266` for Wi-Fi and provisioning. `FLOVA_ON_WRITE` links `led` to the board's output. The ESP8266 example uses the active-low built-in LED. Check the wiring and polarity for your board. For production, configure a device-unique 8–63 character WPA setup password.
 
+Before building for a fresh ESP32 or ESP8266, check that `#define FLOVA_ENABLE_SOFTAP 1` appears before the first Flova include or is set in the build flags. Without it, the board can reuse saved credentials but won’t create a setup hotspot. See [ESP build options](../reference/#esp-build-options).
+
 ## 3. Provision the board
 
 In Console, create a device from the published Device Type and open its activation QR code. Sign into the [Flova web app](https://pwa.flova.ir/), choose **Add device**, and scan the code or enter it manually. When prompted, join the board's `Flova-Setup-*` network and submit the Wi-Fi details. Return to your usual network and check that the board shows as online in Console.

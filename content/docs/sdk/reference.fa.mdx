@@ -17,7 +17,20 @@ description: "امضای متدها، هدف‌های پشتیبانی‌شده�
 | `<FlovaDevice.h>`                      | `flova::Device device(link, storage, clock, logger);`                                                      | هستهٔ قابل‌حمل روی سرویس‌های برد شما. [راهنمای پیشرفته](../advanced/) را ببینید.                                                                           |
 | `<FlovaSDK.h>` روی ESP                 | `FlovaClient client(link, setup, network, tlsClock, identity, storage, clock, logger, entropy, hardware);` | ترکیب صریح Arduino؛ [تعریف همهٔ سرویس‌ها](../provisioning/#web-setup-تحت-مالکیت-برنامه) را ببینید.                                                         |
 
-رمز SoftAP بین ۸ تا ۶۳ نویسه است. برای بلوتوث، [چراغ چشمک‌زن را در اپ فلووا تأیید کنید](../provisioning/).
+رمز SoftAP بین ۸ تا ۶۳ نویسه است. برای بلوتوث، [دستگاه و شبکهٔ وای‌فای را در اپ فلووا انتخاب کنید](../provisioning/).
+
+## گزینه‌های ساخت فریم‌ور ESP [#esp-build-options]
+
+در نسخه‌های SDK دارای `FlovaFeatures.h` هر چهار قابلیت به‌صورت پیش‌فرض **غیرفعال** هستند. فقط گزینه‌های لازم را پیش از نخستین هدر Flova تعریف کنید. در پروژه‌های چندفایلی از تنظیمات یکسان برای همهٔ فایل‌ها استفاده کنید؛ مثلاً `-DFLOVA_ENABLE_SOFTAP=1` را در `build_flags` در PlatformIO قرار دهید.
+
+| گزینه با مقدار `1`              | ESP32                                 | ESP8266                         |
+| ------------------------------- | ------------------------------------- | ------------------------------- |
+| `FLOVA_ENABLE_SOFTAP`           | راه‌اندازی و بازیابی وای‌فای          | راه‌اندازی و بازیابی وای‌فای    |
+| `FLOVA_ENABLE_OTA`              | به‌روزرسانی با چیدمان پارتیشن سازگار  | کپی مرحله‌ای بدون بازگشت خودکار |
+| `FLOVA_ENABLE_BLE_PROVISIONING` | راه‌اندازی بلوتوثی با `FlovaEsp32Ble` | پشتیبانی نمی‌شود                |
+| `FLOVA_ENABLE_BLE_CONTROL`      | کنترل نزدیک پس از جفت‌سازی            | پشتیبانی نمی‌شود                |
+
+هنگام ارتقای SDK، [روش راه‌اندازی](../provisioning/) دستگاه تازه را صریحاً فعال کنید. بدون هات‌اسپات هم اتصال با اطلاعات ذخیره‌شده، ارسال داده و کنترل ابری کار می‌کند. پیش از انتشار [OTA](../lifecycle/#ota)، هدف و چیدمان بوت را بررسی کنید.
 
 ## اسکچ کامل Arduino [#complete-arduino-sketch]
 
@@ -25,6 +38,7 @@ description: "امضای متدها، هدف‌های پشتیبانی‌شده�
 
 ```cpp
 #include <Arduino.h>
+#define FLOVA_ENABLE_SOFTAP 1
 #include <FlovaSDK.h>
 
 FlovaEsp32 device;
@@ -318,7 +332,7 @@ device.setStatusListener([](void*, const FlovaStatusEvent& event) {
 | متد                                                             | هدف‌ها                                                 | نمونه و رفتار                                                                                                                                                                                                                                                                                       |
 | --------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `setFirmwareTarget(target)`                                     | ESP مدیریت‌شده، BLE تحت مالکیت برنامه و `FlovaClient`  | `if (!device.setFirmwareTarget("relay_esp32")) return;` — پیش از `begin()` هدف را تنظیم کنید؛ نام یا مرحلهٔ نامعتبر `false` می‌دهد.                                                                                                                                                                  |
-| `enableOta([enabled])` / `setOtaEnabled(enabled)`               | ESP مدیریت‌شده و BLE تحت مالکیت برنامه / `FlovaClient` | `device.enableOta(false);` یا `client.setOtaEnabled(false);` — غیرفعال کردن OTA. `enableOta()` آن را فعال می‌کند، نه اینکه Boot Layout ناسازگار را اصلاح کند.                                                                                                                                       |
+| `enableOta([enabled])` / `setOtaEnabled(enabled)`               | ESP مدیریت‌شده و BLE تحت مالکیت برنامه / `FlovaClient` | `device.enableOta(false);` یا `client.setOtaEnabled(false);` — غیرفعال کردن OTA. برای استفاده از `enableOta()` باید فریم‌ور با `FLOVA_ENABLE_OTA=1` ساخته شده باشد.                                                                                                                                 |
 | `setOtaProfile(strategy, bootLayoutVersion[, rollbackCapable])` | ESP مدیریت‌شده، BLE تحت مالکیت برنامه و `FlovaClient`  | `device.setOtaProfile(FlovaOtaStrategy::Ab, "esp32-ab", true);` — فقط اگر تصویر واقعاً همان چیدمان و قابلیت بازگشت را دارد.                                                                                                                                                                          |
 | `setRestartHandler(handler[, context])`                         | ESP مدیریت‌شده، BLE تحت مالکیت برنامه و `FlovaClient`  | `device.setRestartHandler(markRestart, &pendingRestart);` — Callback سیاست Restart را به برنامه بسپارید.                                                                                                                                                                                            |
 | `restartRequired()` و `restartReason()`                         | ESP مدیریت‌شده، BLE تحت مالکیت برنامه و `FlovaClient`  | `if (device.restartRequired()) { const auto reason = device.restartReason(); /* record reason */ }` — نیاز به Restart، یا زمان‌بندی شدن آن، و دلیل درخواست.                                                                                                                                         |

@@ -5,32 +5,42 @@ description: "Give a device its Flova identity without placing permanent credent
 
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 
-Provisioning connects a physical unit to a Flova device record. It supplies a
-short-lived handoff, then the device receives or creates the runtime identity it
-stores for later boots.
+Provisioning links a physical board to its device record in Flova. The board receives a short-lived setup token and stores its device identity for later boots.
 
 ## Wi-Fi setup
 
-`FlovaEsp32` and `FlovaEsp8266` provide Wi-Fi setup. The user completes
-the setup flow, the device receives its network and Flova handoff, and the
-firmware stores the resulting runtime state. Later boots restore the stored
-identity and connect without repeating the first-boot flow.
+On a new ESP32 or ESP8266, the setup hotspot lets you send the board your Wi-Fi details and Flova setup token. On later boots, the board reconnects with its saved network settings and device identity.
+
+### ESP8266 hotspot setup
+
+Set `FLOVA_ENABLE_SOFTAP` to `1` before including Flova. This example names the ESP8266 hotspot `Desk Lamp`. You can use the same settings with `FlovaEsp32`.
+
+The name is optional and takes 1 to 13 UTF-8 bytes. To protect the hotspot, define `FLOVA_SETUP_PASSWORD` before the include. Use a different WPA password for each board, 8 to 63 characters long. Without a password, the hotspot is open.
+
+```cpp
+#define FLOVA_ENABLE_SOFTAP 1
+#define FLOVA_SOFTAP_NAME "Desk Lamp"
+#include <FlovaSDK.h>
+
+FlovaEsp8266 device;
+
+void setup() { device.begin(); }
+void loop() { device.run(); }
+```
+
+Without `FLOVA_ENABLE_SOFTAP`, the board can reconnect with saved credentials but `startWifiSetup()` returns `false`. ESP8266 supports [OTA](../lifecycle/#ota) independently. It has no Bluetooth or dual setup mode.
 
 ## Custom applications
 
-With `FlovaEsp32` or `FlovaEsp8266`, set `FLOVA_ENABLE_SOFTAP=1` to enable managed hotspot setup;
-the sketch owns GPIO and application behavior. Start device setup in Flova,
-join `Flova-Setup-*` when prompted, and open the link supplied by Flova. Opening
-`/setup` directly does not complete first-time provisioning. Once the device
-accepts setup, return to the internet and verify that it comes online.
+With SoftAP enabled, `FlovaEsp32` and `FlovaEsp8266` handle setup while your sketch controls the pins and application logic.
 
-The setup network is open by default. For production use a device-unique
-8–63-character WPA password.
+1. Start device setup in Flova. When prompted, join the board’s `Flova-Setup-*` network.
+2. Open the link Flova gives you. Opening `/setup` directly skips the handoff required for first-time setup.
+3. Once the board accepts the settings, reconnect your phone to the internet and check that the device appears online.
 
 ## Setup names
 
-Define either name before the first Flova header. Both settings are optional.
-Each transport uses its own setting. Defining both does not enable another transport.
+On ESP32, you can let users choose Bluetooth or a Wi-Fi hotspot during setup. The first two lines enable those options. The next two give the board a name in each list. You can omit either name without changing which setup methods are available.
 
 ```cpp
 #define FLOVA_ENABLE_BLE_PROVISIONING 1
@@ -40,9 +50,7 @@ Each transport uses its own setting. Defining both does not enable another trans
 #include <FlovaEsp32Ble.h>
 ```
 
-With `FlovaEsp32Ble`, these two feature flags offer both setup methods on a fresh board.
-The first accepted handoff closes both. A hotspot claim does not pair a phone for nearby control.
-The hotspot is open unless you set `FLOVA_SETUP_PASSWORD` (8–63 characters).
+Use `FlovaEsp32Ble` for this configuration. An unclaimed board advertises both options and closes both as soon as it accepts a handoff. Choose Bluetooth if you want to pair the phone for nearby control. Joining the hotspot alone won’t pair it. Set `FLOVA_SETUP_PASSWORD` to protect the hotspot.
 
 For SoftAP-only sketches, enable just `FLOVA_ENABLE_SOFTAP` and include `<FlovaSDK.h>` instead. Use 1–22 UTF-8 bytes for
 the Bluetooth name and 1–13 for SoftAP. The SDK reserves space for
@@ -57,11 +65,21 @@ names. Omitting a setting preserves the original advertising format.
 
 ## Bluetooth on ESP32
 
-**Build the firmware.** Publish a Bluetooth template and create a device to get its activation QR. Enable nearby access for up to four read/write state controls on its card. The Bluetooth LED example uses the Boolean key `LED`. Upload the same firmware to each board with Console IDE, PlatformIO or Arduino IDE. Keep calling `device.run()`.
+Publish a Bluetooth template and create a device to get its activation QR code. If you use the Bluetooth LED example, name the Boolean datastream `LED`.
 
-**Connect a device.** In Flova App on Android, enter the activation code or scan its QR and name the device. Allow nearby device access, select your device, choose Wi-Fi and tap **Connect**. You can also enter a hidden network name. No camera or button is needed for Bluetooth pairing.
+Set `FLOVA_ENABLE_BLE_PROVISIONING=1` so a phone can pair with a new board. For nearby control, also set `FLOVA_ENABLE_BLE_CONTROL=1` and enable nearby access for up to four read/write state controls on the device card. The control flag alone can’t pair a new phone with an unclaimed board.
 
-**Choose a first-time setup policy.** `device.begin()` allows first enrollment whenever the device is unclaimed. Any nearby user with a valid setup session could claim it first. For a product that requires physical approval or a limited setup window, pass your own non-blocking `bool` function as the second argument. It runs on the Bluetooth task before a new enrollment. It does not replace the existing owner checks.
+Upload the same firmware to each board with Console IDE, PlatformIO or Arduino IDE. Call `device.run()` in the main loop.
+
+### Pair a phone
+
+1. In the Flova Android app, enter the activation code or scan its QR code. Give the device a name.
+2. Allow access to nearby devices and select your board. Pairing doesn’t require a camera or a button.
+3. Choose a Wi-Fi network or enter the name of a hidden network. Enter the password and tap **Connect**.
+
+### Limit first-time setup
+
+With `device.begin()`, any nearby user with a valid setup session can claim an unclaimed board. To require a button press or limit setup to a time window, pass a non-blocking `bool` function as the second argument. The Bluetooth task calls it before enrollment. The SDK still checks existing ownership.
 
 ```cpp
 // Optional: allow a new claim only while your chosen input is held low.

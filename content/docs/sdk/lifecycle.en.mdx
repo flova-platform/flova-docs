@@ -33,13 +33,11 @@ device secrets, or complete sensitive payloads.
 
 ## OTA
 
-Console accepts a firmware release, checks its target and size, and sends it in
-a rollout to compatible devices. The firmware must provide the matching OTA
-capability and boot layout for that target.
+To receive updates over the air, an ESP32 or ESP8266 needs firmware built with `FLOVA_ENABLE_OTA=1`. Define it before the first Flova header. The SDK leaves the installer out by default, so calling `device.enableOta(true)` alone won’t work. If the board has no installer, upload a build that includes it over USB first.
 
-ESP32 firmware images use the target's supported boot layout. ESP8266 OTA
-uses staged copying and has no automatic rollback, so keep wired recovery
-available for a failed post-update boot.
+Console checks the release target and image size before sending an update to compatible devices. Make sure the firmware reports the boot layout the board actually uses.
+
+On ESP32, check the target’s partition layout. On ESP8266, use the [staged-copy example](https://github.com/flova-platform/flova-sdk/tree/main/examples/esp8266-touch-test-ota) with the `esp8266-staged-copy` profile. ESP8266 can’t roll back automatically. Keep a wired connection available in case the board fails to boot after an update.
 
 On Linux, the updater verifies and stages an artifact; the external service
 supervisor owns activation, restart, health checks, and confirmation or rollback.

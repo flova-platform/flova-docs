@@ -19,12 +19,26 @@ Use this reference for device firmware and Linux applications. Examples are C++1
 
 SoftAP passwords are 8–63 characters. For Bluetooth, [select your device and choose Wi-Fi](../provisioning/).
 
+## ESP build options
+
+All four features default to **off** in SDK versions with `FlovaFeatures.h`. Define only what the product needs before the first Flova header. For multiple source files, use the same flags throughout the build, for example `-DFLOVA_ENABLE_SOFTAP=1` in PlatformIO `build_flags`.
+
+| Define to `1`                   | ESP32                                               | ESP8266                            |
+| ------------------------------- | --------------------------------------------------- | ---------------------------------- |
+| `FLOVA_ENABLE_SOFTAP`           | Wi-Fi setup and recovery                            | Wi-Fi setup and recovery           |
+| `FLOVA_ENABLE_OTA`              | Firmware updates with a compatible partition layout | Staged copy, no automatic rollback |
+| `FLOVA_ENABLE_BLE_PROVISIONING` | Bluetooth setup with `FlovaEsp32Ble`                | Unsupported                        |
+| `FLOVA_ENABLE_BLE_CONTROL`      | Nearby control with a paired identity               | Unsupported                        |
+
+When upgrading, explicitly enable the [setup method](../provisioning/) needed by fresh devices. Saved Wi-Fi credentials still work without a hotspot. Disabling setup does not disable datastreams, telemetry or cloud control. For [OTA](../lifecycle/#ota), check the target and boot layout before rollout.
+
 ## Complete Arduino sketch
 
 Publish a writable Boolean stream named `relay` and a Number (`double`) stream named `temperature`. This ESP32 sketch drives an active-high LED on GPIO2 and reports a simulated temperature every five seconds. On other boards, choose a suitable pin and [device type](#choose-a-device-type).
 
 ```cpp
 #include <Arduino.h>
+#define FLOVA_ENABLE_SOFTAP 1
 #include <FlovaSDK.h>
 
 FlovaEsp32 device;
@@ -318,7 +332,7 @@ See [Provisioning and identity](../provisioning/) for handoff validation and the
 | Method                                                          | Where                                                 | Example and behavior                                                                                                                                                                                                                                                                                                             |
 | --------------------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `setFirmwareTarget(target)`                                     | Managed ESP, application-owned BLE, `FlovaClient`     | `if (!device.setFirmwareTarget("relay_esp32")) return;` — set the reported target before `begin()`; false for an invalid target or lifecycle.                                                                                                                                                                                    |
-| `enableOta([enabled])` / `setOtaEnabled(enabled)`               | Managed ESP and application-owned BLE / `FlovaClient` | `device.enableOta(false);` or `client.setOtaEnabled(false);` — opt out of device OTA. Calling `enableOta()` enables it; it does not make an incompatible boot layout usable.                                                                                                                                                     |
+| `enableOta([enabled])` / `setOtaEnabled(enabled)`               | Managed ESP and application-owned BLE / `FlovaClient` | `device.enableOta(false);` or `client.setOtaEnabled(false);` — opt out of device OTA. `enableOta()` requires an installer compiled with `FLOVA_ENABLE_OTA=1`.                                                                                                                                                                    |
 | `setOtaProfile(strategy, bootLayoutVersion[, rollbackCapable])` | Managed ESP, application-owned BLE, `FlovaClient`     | `device.setOtaProfile(FlovaOtaStrategy::Ab, "esp32-ab", true);` — announce capability only if the actual image uses that layout and supports rollback.                                                                                                                                                                           |
 | `setRestartHandler(handler[, context])`                         | Managed ESP, application-owned BLE, `FlovaClient`     | `device.setRestartHandler(markRestart, &pendingRestart);` — replace the callback with an application-owned restart policy. See below.                                                                                                                                                                                            |
 | `restartRequired()`, `restartReason()`                          | Managed ESP, application-owned BLE, `FlovaClient`     | `if (device.restartRequired()) { const auto reason = device.restartReason(); /* record reason */ }` — detect a required or scheduled restart and why it was requested.                                                                                                                                                           |
