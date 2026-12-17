@@ -1,6 +1,6 @@
 {
   "title": "SDK",
-  "description": "ساخت Firmware برای Flova.",
+  "description": "ساخت فریم‌ور برای دستگاه‌های فلووا.",
   "icon": "Terminal",
   "root": true,
   "pages": [

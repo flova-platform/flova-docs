@@ -1,55 +1,53 @@
 ---
-title: "Transports and connection"
-description: "Choose a Flova Link integration and diagnose connection or delivery failures."
+title: "Device connections"
+description: "Connect over Flova Link, diagnose missing readings and use public MQTT with a custom client."
 ---
-
-## Choose how the device connects
-
-| Integration                        | Who owns networking?                                                                             |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `FlovaEsp32` or `FlovaEsp8266`     | SDK manages SoftAP setup, Wi-Fi and reconnects. Your sketch owns GPIO and sensors.               |
-| ESP32 BLE setup                    | BLE carries the setup handoff; runtime traffic uses the network, not BLE.                        |
-| `FlovaEsp32Ethernet`               | The ESP32 LAN8720 composition uses Ethernet; check the board's PHY, clock and pin configuration. |
-| `FlovaLinux`                       | The host owns networking and the process supervisor; the SDK handles the device session.         |
-| Explicit `FlovaClient` composition | Your application provides networking, setup, storage and other board services.                   |
-
-See [Provisioning](../provisioning/) for first boot and Wi-Fi replacement and
-[Advanced firmware](../advanced/) for custom networks. Keep datastream keys,
-types, and handlers independent of network setup.
 
 ## Flova Link
 
-Use Flova Link for native SDK integrations. Link handles authentication,
-keyed datastream messages, commands, reports, configuration, and reconnection. The
-managed ESP facade uses MQTT over TLS internally; you do not supply a broker
-client. If you supply your own
-Link implementation, use `FlovaEsp32WithLink` or `FlovaEsp8266WithLink`; the
-injected service must outlive the facade.
-See [runtime status methods](../reference/#status-getters) for checks you can make from firmware.
+Managed devices send Link v3 binary frames over a persistent TLS session.
+Use the endpoint for your deployment, either `tls://device.flova.ir:9444`
+or `tls://device.flova-cloud.xyz:9444`.
 
-Do not disable TLS certificate or hostname verification to resolve a connection
-problem. Check network access, clock synchronization, and trust configuration
-instead. Never log claim tokens, Wi-Fi passwords, or device secrets.
+On ESP boards, enable the [setup method](../provisioning/) you need.
+Bluetooth can carry the initial Wi-Fi settings. Cloud traffic then travels
+over the network. For a custom Link adapter, use `FlovaEsp32WithLink` or
+`FlovaEsp8266WithLink` and keep the adapter alive for the lifetime of the device object.
 
-## Diagnose readiness in order
+## Diagnose a missing reading
 
-| Check                    | What it proves                                                                           |
-| ------------------------ | ---------------------------------------------------------------------------------------- |
-| Network ready            | The board has joined Wi-Fi or Ethernet and has a usable network path.                    |
-| `connected()`            | The Link transport is connected, not necessarily ready for application traffic.          |
-| `ready()`                | The runtime is ready; verify each stream's key and type separately.                      |
-| Accepted report          | The SDK accepted the operation locally. This is not proof of cloud delivery.             |
-| Latest value and history | Console confirms what actually reached Flova. Check the selected time range for history. |
+| Check                                        | Next step                                                                         |
+| -------------------------------------------- | --------------------------------------------------------------------------------- |
+| The device cannot join the network           | Verify the Wi-Fi credentials or Ethernet wiring and PHY configuration.            |
+| The network is up but `connected()` is false | Check DNS, port access, the device clock and the trusted certificate chain.       |
+| `connected()` is true but `ready()` is false | Inspect [runtime status](../reference/#status-getters) and `lastError()`.         |
+| `report()` fails                             | Check the returned reason, stream key and type.                                   |
+| The SDK accepted the report                  | Check the published template, latest value and selected history range in Console. |
 
-Call `run()` frequently, including during an outage. Keep callbacks short and
-avoid long delays in the loop. If the board connects but reports are missing,
-verify the published Device Type, exact key and value type, and report result.
+Keep certificate and hostname verification enabled. Keep tokens, Wi-Fi passwords
+and device secrets out of logs.
+
+## Reconnect after an outage
+
+Call `run()` frequently. If a heartbeat goes unacknowledged for 15 seconds,
+the SDK starts a new session. Repeated failures can extend the retry interval
+to 60 seconds. Use `onDisconnected()` and `onConnected()` to track recovery
+and send a fresh reading when the device is ready.
 
 ## ESP8266 timing
 
-Use the stock BearSSL and MMU settings and the [tested profile](../install/).
-TLS connect and writes can block the loop, and both Link and OTA need a
-sufficiently large contiguous heap block. Keep large buffers out of the sketch.
-Measure loop gaps, free heap and largest free block during reconnects and OTA
-on your board; a successful compile does not verify timing or available heap.
-Keep a wired upload path available.
+Keep the stock BearSSL and MMU settings. TLS handshakes and writes can delay
+the loop. Monitor loop timing, free heap and the largest contiguous block
+during reconnects and OTA updates. Keep a wired upload path available.
+
+## Public MQTT for custom devices
+
+Use **Devices → Actions → MQTT connection** in Console to issue credentials.
+Replacing the password disables the old credential. Connect over TLS with a
+clean session and a fresh random 16-character lowercase hexadecimal epoch
+on every connection. Use the same epoch in the client ID and all topics.
+Under the supplied prefix, publish a reading such as `21.5` on
+`ds/temperature`, subscribe to `command/relay` for JSON commands and return
+the outcome on `result`. Use the exact keys in the published template.
+See [Mosquitto, Python, Node-RED and Arduino examples](https://github.com/flova-platform/flova-sdk/tree/main/examples/public-mqtt)
+for heartbeats, retries and settings.

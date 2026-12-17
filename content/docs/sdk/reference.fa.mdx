@@ -9,7 +9,7 @@ description: "امضای متدها، هدف‌های پشتیبانی‌شده�
 
 | Header                                 | نمونهٔ سازنده                                                                                               | مسئولیت                                                                                                                                                   |
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `<FlovaSDK.h>` روی ESP                 | `FlovaEsp32 device;` یا `FlovaEsp8266 device;`                                                             | راه‌اندازی SoftAP، Wi-Fi و Link؛ حسگر و خروجی با برنامه است. سازنده رمز اختیاری و یکتای دستگاه را می‌پذیرد.                                               |
+| `<FlovaSDK.h>` روی ESP                 | `FlovaEsp32 device;` یا `FlovaEsp8266 device;`                                                             | وای‌فای، Link و راه‌اندازی اختیاری با SoftAP؛ حسگر و خروجی با برنامه است. سازنده رمز اختیاری و یکتای دستگاه را می‌پذیرد.                                  |
 | `<FlovaEsp32Ble.h>`                    | `FlovaEsp32Ble device;`                                                                                    | راه‌اندازی BLE و شبکهٔ اجرا؛ سخت‌افزار با برنامه است.                                                                                                      |
 | `<FlovaEsp32Ethernet.h>`               | `FlovaEsp32Ethernet device(0, -1, 23, 18, ETH_CLOCK_GPIO0_IN);`                                            | راه‌اندازی LAN8720 و Link؛ آدرس PHY، پایه‌های Power، MDC و MDIO و ساعت را با برد تطبیق دهید و [تنظیمات خصوصی Build](../advanced/#ethernet) را فراهم کنید. |
 | `<FlovaEsp32.h>` یا `<FlovaEsp8266.h>` | `FlovaEsp32WithLink device(link);` یا `FlovaEsp8266WithLink device(link);`                                 | راه‌اندازی و Wi-Fi مدیریت‌شده با `FlovaClientLink` قرض‌گرفته‌شده. آرگومان دوم، رمز اختیاری SoftAP است.                                                    |
@@ -80,7 +80,7 @@ void loop() {
 
 ### `FLOVA_DATASTREAM`
 
-`FLOVA_DATASTREAM(device, T, key)` متد `device.stream<T>(key)` را فراخوانی می‌کند. نوع‌های مجاز `bool`، `int64_t`، `float`، `double` و `flova::Text` هستند. در ESP مدیریت‌شده و Linux، ساخت Helper به‌تنهایی ثبت یا دسترسی به Storage ندارد؛ ثبت در اولین استفاده انجام می‌شود. در مقابل، درخواست Handle نوع‌دار همان لحظه کلید را Resolve می‌کند. Handler و سیاست‌ها را پیش از [`begin()`](#begin) تنظیم کنید.
+`device.stream<T>(key)` همان لحظه دیتاستریم را ثبت می‌کند و یک Handle نوع‌دار برمی‌گرداند. ماکروی `FLOVA_DATASTREAM(device, T, key)` همین متد را فراخوانی می‌کند. نوع‌های مجاز `bool`، `int`، `int64_t`، `float`، `double` و `flova::Text` هستند. پیش از [`begin()`](#begin) حالت و Handler را مشخص کنید.
 
 ```cpp
 auto count = FLOVA_DATASTREAM(device, int64_t, "count");
@@ -88,7 +88,7 @@ auto label = device.stream<flova::Text>("label");
 auto relayHandle = device.datastream<bool>("relay"); // ESP or portable Device
 ```
 
-در Linux از `stream<T>()` یا `flovaDatastream<T>()` استفاده کنید. `key()` روی Helper کلید را برمی‌گرداند؛ رشته را معتبر نگه دارید. برای `valid()` و `snapshot()` از [Handle نوع‌دار](#typed-handle-inspection) استفاده کنید.
+در ESP و Linux از `stream<T>()` استفاده کنید و موفقیت ثبت را با [`valid()`](#typed-handle-inspection) بررسی کنید.
 
 ### `FLOVA_WRITE`
 
@@ -203,38 +203,19 @@ FLOVA_LOG_EVENT(device, "temperature_high", "Temperature exceeded 80 C");
 
 ## بررسی Handle نوع‌دار [#typed-handle-inspection]
 
-سه متد اول روی `flova::Datastream<T>` و `key()` روی `FlovaDatastream<T, Client>` هستند.
+هر دو متد روی `flova::Datastream<T>` در دسترس‌اند.
 
 | متد          | نمونه                                        | نتیجه                                                                                                                                                             |
 | ------------ | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `valid()`    | `if (!relayHandle.valid()) return;`          | وجود Slot معتبر؛ کلید نامعتبر، تضاد نوع یا ظرفیت پر می‌تواند مانع ثبت شود.                                                                                        |
 | `snapshot()` | `const auto state = relayHandle.snapshot();` | کپی `value`، `hasValue`، `updatedAt` (میلی‌ثانیهٔ ساعت دستگاه)، `origin`، `quality`، `dirty` (وضعیت در انتظار ارسال) و `revision`. ابتدا `hasValue` را بررسی کنید. |
-| `key()`      | `Serial.println(relay.key());`               | کلید قرض‌گرفته‌شدهٔ Helper، حتی پیش از ثبت.                                                                                                                        |
 
 ## سیاست‌های دیتاستریم [#stream-policies]
 
-پیش از شروع تنظیم کنید. متدهای زنجیره‌ای Handle را برمی‌گردانند؛ متدهای `try*` روی Handle نوع‌دار موفقیت یا شکست را گزارش می‌کنند. شکست `retention`، `persist` یا `scheduling` می‌تواند Handle نوع‌دار را نامعتبر کند. Helper تنبل ممکن است دوباره آن را Resolve کند؛ برای بررسی دقیق از Handle نوع‌دار استفاده کنید. در جدول `typed` یک Handle نوع‌دار دماست.
-
-| متد                                                 | نمونه                                                                                                                                 | رفتار                                                                                                                                                                                           |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mode(Mode)` / `tryMode(Mode)`                      | `temperature.mode(flova::Mode::Sample);` / `const bool ok = typed.tryMode(flova::Mode::Sample);`                                      | `State` (پیش‌فرض)، `Sample` (اندازه‌گیری)، `Command` (فرمان) یا `Event` (رخداد). Sample و Event صرفاً گزارش می‌پذیرند.                                                                           |
-| `offline(policy)` / `tryOffline(policy)`            | `temperature.offline(flova::OfflinePolicy::StoreHistory);` / `const bool ok = typed.tryOffline(flova::OfflinePolicy::StoreHistory);`  | `KeepLatest` (پیش‌فرض)، `StoreHistory` (تاریخچهٔ محدود)، `Drop` (بدون ارسال آفلاین)، یا `Reject` (رد عملیات آفلاین).                                                                             |
-| `scheduling(Scheduling)`                            | `relayHandle.scheduling(flova::Scheduling::CloudOnly);`                                                                               | فعال کردن زمان‌بندی Console برای دیتاستریم قابل‌نوشتن. پیش‌فرض `Disabled` است. پیش از `begin()` تنظیم و سپس `relayHandle.valid()` را بررسی کنید.                                                |
-| `retention(policy)` / `tryRetention(policy)`        | `temperature.retention(history);` / `const bool ok = typed.tryRetention(history);`                                                    | محدود کردن تاریخچهٔ آفلاین با `HistoryRetentionPolicy`؛ ظرفیت فیزیکی را افزایش نمی‌دهد.                                                                                                          |
-| `persist(policy[, intervalMs])` / `tryPersist(...)` | `relay.persist(flova::PersistencePolicy::OnChange);` / `const bool ok = typed.tryPersist(flova::PersistencePolicy::Deferred, 30000);` | `None` (پیش‌فرض)، `Persistent`/`Immediate` (ذخیرهٔ هر به‌روزرسانی)، `OnChange` (حذف ذخیرهٔ تکراری) یا `Deferred` (مهلت از اولین تغییر ذخیره‌نشده؛ پیش‌فرض ۱۰۰۰ میلی‌ثانیه). Storage باید کار کند. |
-| `flush()`                                           | `if (!relay.flush()) Serial.println("State not saved");`                                                                              | تلاش برای ذخیرهٔ فوری مقدار منتظر این دیتاستریم. نتیجهٔ موفق می‌تواند به‌معنی نبود مقدار ذخیره‌نشده باشد؛ این متد Link را تخلیه نمی‌کند.                                                          |
-
-```cpp
-flova::HistoryRetentionPolicy history;
-history.maximumBytes = 4096;
-history.maximumRecords = 4;
-history.maximumAgeSeconds = 3600;
-history.minimumIntervalMs = 60000;
-history.overflow = flova::HistoryOverflow::DropOldest; // or DropNewest
-temperature.offline(flova::OfflinePolicy::StoreHistory).retention(history);
-```
-
-مقدار صفر برای هر محدودیت یعنی همان محدودیت تنظیم نشده است. برای ذخیرهٔ معوق حتی آفلاین `run()` را ادامه دهید. [ماندگاری مقدار و تاریخچهٔ آفلاین](../datastreams/) دو قابلیت مستقل‌اند.
+حالت را پیش از شروع با `temperature.mode(flova::Mode::Sample)` تعیین کنید.
+برای بررسی موفقیت از `tryMode()` استفاده کنید. حالت‌ها عبارت‌اند از `State`
+(پیش‌فرض)، `Sample`، `Command` و `Event`. ارسال گزارش به اتصال فعال نیاز دارد.
+[رفتار آفلاین و تکرار فرمان](../datastreams/#persistence-and-offline-history) را ببینید.
 
 ## `WriteResult`
 
@@ -250,7 +231,15 @@ temperature.offline(flova::OfflinePolicy::StoreHistory).retention(history);
 
 ### متن و رنگ [#text-and-color-helpers]
 
-`flova::Text(const char*)` متن محدود را کپی می‌کند؛ متن بیش از ظرفیت، مقدار خالی و نامعتبر تولید می‌کند. `valid()` اعتبار، `empty()` خالی بودن و `c_str()` اشاره‌گر معتبر تا تغییر یا نابودی شیء را می‌دهد. نوشتن یا گزارش متن نامعتبر رد می‌شود. `parseRgbHex(text, output)` قالب `#RRGGBB` را اعتبارسنجی می‌کند و `formatRgbHex(color)` متن هگز با حروف بزرگ می‌دهد.
+`flova::Text` بایت‌های ورودی را کپی می‌کند. نسخه‌های این شیء از حافظهٔ مشترک و
+تغییرناپذیر استفاده می‌کنند. `size()` تعداد بایت‌ها و `empty()` خالی بودن متن را
+نشان می‌دهد. اگر ساخت متن به دلیلی مانند کمبود حافظه شکست بخورد، `valid()` نادرست
+است. تا زمانی که از اشاره‌گر `c_str()` استفاده می‌کنید، شیء را تغییر ندهید و از بین نبرید.
+
+برای [گزارش دیتاستریم](../datastreams/) از متن UTF-8 بدون بایت صفر استفاده کنید.
+پیام باید در یک فریم جا بگیرد، پس نتیجهٔ `write()` یا `report()` را بررسی کنید.
+تابع `parseRgbHex(text, output)` رنگ را از قالب `#RRGGBB` می‌خواند و
+`formatRgbHex(color)` کد رنگ را با حروف بزرگ می‌نویسد.
 
 ```cpp
 flova::Text text("#33aaff");
@@ -365,37 +354,15 @@ void markRestart(void* context, FlovaRestartReason) {
 
 در نمونه‌ها `core` از نوع `flova::Device` است. در کد عادی Handle نوع‌دار را ترجیح دهید؛ Adapter دارای شناسهٔ محلی می‌تواند مستقیماً از API مبتنی بر شناسه استفاده کند.
 
-| متد                                                                 | نمونه                                                                                                                                                  | رفتار                                                                                                                                                                 |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `datastreamCount()`                                                 | `const auto slots = core.datastreamCount();`                                                                                                           | شمار Slotهای تخصیص‌یافته، نه استریم‌های متصل به Cloud.                                                                                                                |
-| `storageInfo([refresh])`                                            | `const auto info = core.storageInfo(true);`                                                                                                            | اطلاعاتی مثل فضای آزاد و ماندگاری؛ `true` ممکن است پرهزینه باشد و قابلیت Storage را فعال نمی‌کند.                                                                     |
-| `flushPersistence()`                                                | `if (!core.flushPersistence()) return;`                                                                                                                | ذخیرهٔ همهٔ مقادیر ذخیره‌نشده؛ نتیجهٔ موفق یعنی همهٔ ذخیره‌ها انجام شدند.                                                                                                 |
-| `scheduling(id)`                                                    | `const auto schedule = core.scheduling(id);`                                                                                                           | سیاست زمان‌بندی شناسه؛ شناسهٔ ناشناخته `Disabled` می‌دهد.                                                                                                              |
-| `originateMessageId()`                                              | `const auto messageId = core.originateMessageId();`                                                                                                    | شناسهٔ پیام خروجی از دنبالهٔ Runtime که از Nonce لینک شروع می‌شود.                                                                                                      |
-| `commandResultsPending()` / `commandResultPending(id)`              | `const bool pending = core.commandResultsPending();` / `const bool awaitingAck = core.commandResultPending(commandId);`                                | انتظار نتایج فرمان برای تحویل، کلی یا برای یک شناسه. بررسی یک شناسه ممکن است Storage را بخواند و در خطای خواندن محافظه‌کارانه `true` بدهد.                            |
-| `write(id, value[, origin])` / `report(id, value[, origin])`        | `auto command = core.write(id, flova::Value::from(true));` / `auto sample = core.report(id, flova::Value::from(false), flova::Origin::PhysicalInput);` | همان تفاوت فرمان و مشاهده؛ شناسهٔ ناشناخته خطاست. `Value::from` مقدار برچسب‌دار می‌سازد و `flova::validValue(value)` بازنمایی را، نه سیاست دیتاستریم را، بررسی می‌کند. |
-| `setWriteHandler(id, callback, context)` / `clearWriteHandler(...)` | `if (!core.setWriteHandler(id, applyValue, context)) return;` / `const bool cleared = core.clearWriteHandler(id, applyValue, context);`                | ثبت Handler از نوع `WriteResult(void*, const Value&)`؛ حذف به همان Callback و Context نیاز دارد. برای Handle نوع‌دار، `tryOnWrite` را ترجیح دهید.                     |
-| `setFactoryResetHandler(handler, context)`                          | `core.setFactoryResetHandler(resetFromCommand, context);`                                                                                              | Handler از نوع `WriteResult(void*, const char*)` برای فرمان Reset مجاز که شناسهٔ فرمان را دریافت می‌کند.                                                               |
-| `validateConfigurationUnit(unit)` / `applyConfigurationUnit(unit)`  | `if (core.validateConfigurationUnit(unit)) { const bool applied = core.applyConfigurationUnit(unit); /* handle failure */ }`                           | اعتبارسنجی و اعمال یک واحد Decode‌شده. این دو جایگزین چرخهٔ کامل و تراکنشی پیکربندی نیستند.                                                                            |
-| `detachLink()`                                                      | `core.detachLink();`                                                                                                                                   | ابتدا Poll برنامه را متوقف و سپس Callbackهای Link قرض‌گرفته‌شده را جدا کنید. Destructor هم این کار را انجام می‌دهد.                                                   |
-
-متدهای مبتنی بر کلید برای پیاده‌سازی قرارداد Wrapper مناسب‌اند. در برنامه از Handle نوع‌دار استفاده کنید.
-
-| متد                                                                        | نمونه                                                                                                                                                                                                                                                                                                     | معادل                                                                                       |
-| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `report(key, value)`                                                       | `const bool ok = device.report("temperature", 23.4);`                                                                                                                                                                                                                                                     | `device.flovaReport("temperature", 23.4).accepted()`؛ فقط ESP مدیریت‌شده.                   |
-| `flovaDatastream<T>`، `flovaWrite` و `flovaReport`                         | `auto stream = device.flovaDatastream<bool>("relay");` / `auto write = device.flovaWrite("relay", true);` / `auto report = device.flovaReport("relay", false);`                                                                                                                                           | Handle نوع‌دار، فرمان و گزارش؛ گزارش مبدأ اختیاری هم می‌پذیرد.                              |
-| `flovaHasValue<T>` و `flovaValue<T>`                                       | `if (device.flovaHasValue<bool>("relay")) Serial.println(device.flovaValue<bool>("relay"));`                                                                                                                                                                                                              | بررسی وجود و خواندن Cache از طریق کلید.                                                     |
-| `flovaOnWrite`                                                             | `const bool ok = device.flovaOnWrite("relay", flova::ValueType::Boolean, binding);`                                                                                                                                                                                                                       | ثبت `FlovaDatastreamBinding<T>`؛ در اسکچ عادی از `relay.tryOnWrite(setRelay)` استفاده کنید. |
-| `flovaMode<T>`، `flovaOffline<T>`، `flovaRetention<T>` و `flovaPersist<T>` | `device.flovaMode<double>("temperature", flova::Mode::Sample);` / `device.flovaOffline<double>("temperature", flova::OfflinePolicy::StoreHistory);` / `device.flovaRetention<double>("temperature", history);` / `device.flovaPersist<double>("temperature", flova::PersistencePolicy::Deferred, 30000);` | نتیجهٔ متد نوع‌دار `try*` متناظر؛ فقط ESP مدیریت‌شده.                                        |
-
-```cpp
-FlovaDatastreamBinding<bool> binding;
-binding.kind = FlovaDatastreamHandlerKind::Result;
-binding.handler.result = setRelay;
-// In setup():
-// if (!device.flovaOnWrite("relay", flova::ValueType::Boolean, binding)) return;
-```
+| متد                                                          | نمونه                                                                                                                                                  | رفتار                                                                                                                                                                 |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `datastreamCount()`                                          | `const auto slots = core.datastreamCount();`                                                                                                           | شمار Slotهای تخصیص‌یافته، نه استریم‌های متصل به Cloud.                                                                                                                |
+| `storageInfo([refresh])`                                     | `const auto info = core.storageInfo(true);`                                                                                                            | اطلاعاتی مثل فضای آزاد و ماندگاری؛ `true` ممکن است پرهزینه باشد و قابلیت Storage را فعال نمی‌کند.                                                                     |
+| `originateMessageId()`                                       | `const auto messageId = core.originateMessageId();`                                                                                                    | شناسهٔ پیام خروجی از دنبالهٔ Runtime که از Nonce لینک شروع می‌شود.                                                                                                      |
+| `commandResultsPending()` / `commandResultPending(id)`       | `const bool pending = core.commandResultsPending();` / `const bool awaitingAck = core.commandResultPending(commandId);`                                | انتظار نتایج فرمان برای تحویل، کلی یا برای یک شناسه. بررسی یک شناسه ممکن است Storage را بخواند و در خطای خواندن محافظه‌کارانه `true` بدهد.                            |
+| `write(id, value[, origin])` / `report(id, value[, origin])` | `auto command = core.write(id, flova::Value::from(true));` / `auto sample = core.report(id, flova::Value::from(false), flova::Origin::PhysicalInput);` | همان تفاوت فرمان و مشاهده؛ شناسهٔ ناشناخته خطاست. `Value::from` مقدار برچسب‌دار می‌سازد و `flova::validValue(value)` بازنمایی را، نه سیاست دیتاستریم را، بررسی می‌کند. |
+| `setFactoryResetHandler(handler, context)`                   | `core.setFactoryResetHandler(resetFromCommand, context);`                                                                                              | Handler از نوع `WriteResult(void*, const char*)` برای فرمان Reset مجاز که شناسهٔ فرمان را دریافت می‌کند.                                                               |
+| `detachLink()`                                               | `core.detachLink();`                                                                                                                                   | ابتدا Poll برنامه را متوقف و سپس Callbackهای Link قرض‌گرفته‌شده را جدا کنید. Destructor هم این کار را انجام می‌دهد.                                                   |
 
 [راهنمای پیشرفته](../advanced/) تأمین سرویس‌های Link، Storage، Clock، Logger و سخت‌افزار را توضیح می‌دهد. در کد برنامه به Adapter خصوصی برد یا Codec تولیدشده وابسته نشوید.
 

@@ -1,237 +1,83 @@
 ---
 title: "Datastreams"
-description: "Connect typed application state, sensor reports, and remote commands to Flova."
+description: "Report sensor readings, handle commands and inspect the last value on the device."
 ---
 
-A datastream is a typed value shared by firmware, Console, Studio, and the
-published device dashboard. Its technical key is the contract between those
-parts. Use the exact key from the published template in firmware.
+A datastream connects a value in firmware to a published device type. In
+Console, create a read-only Number stream named `temperature` and a writable
+Boolean stream named `relay`. Keys are case-sensitive.
 
 ## Declare a stream
 
-The Arduino helpers keep a sketch compact:
+Register both streams before `device.begin()` so the managed client can allocate
+additional slots. Check `valid()` on each handle. A valid handle confirms local
+registration. Engine checks the key, type and access against the published template.
 
 ```cpp
-auto temperature = FLOVA_DATASTREAM(device, float, "temperature");
-auto relay = FLOVA_DATASTREAM(device, bool, "relay");
+auto temperature = device.stream<double>("temperature");
+auto relay = device.stream<bool>("relay");
 ```
 
-The portable API uses the same types:
+Use `temperature.mode(flova::Mode::Sample)` for individual readings. The default
+`State` mode suits a relay. Choose `Command` for a one-time action and `Event`
+for an occurrence such as a button press.
 
-```cpp
-auto relay = device.datastream<bool>("relay");
-```
+## Read and change values
 
-Resolve streams before `begin()` by registering a handler, configuring a
-policy, or requesting a typed handle. Engine checks each key against the published template
-when a report arrives. See [`FLOVA_DATASTREAM`](../reference/#flova_datastream)
-for the distinction between lazy and typed handles.
-
-## Four directions of state
-
-```cpp
-FLOVA_ON_WRITE(relay, setRelay); // remote command
-FLOVA_WRITE(relay, true);       // local application command
-FLOVA_REPORT(temperature, 23.4f); // sensor or hardware observation
-bool enabled = FLOVA_READ(relay);  // local cached value
-```
-
-`FLOVA_READ` and `value()` read the local cache. They do not make a network
-request. `FLOVA_REPORT` records an observation. It does not call the write
-handler. See [`FLOVA_REPORT`](../reference/#flova_report) and
-[`FLOVA_WRITE`](../reference/#flova_write) for examples with result handling.
-
-## Follow a value through the SDK
-
-Use the [first sketch](../first-sketch/) to watch these paths separately:
-
-| Try this                                      | What happens in firmware                                                                                                                                        | Where to check                                                                                   |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Wait for a temperature sample                 | `report()` updates local state and submits it for delivery. It does not drive a pin.                                                                            | Check the report result in firmware, then the latest temperature in Console.                     |
-| Toggle the LED from the dashboard             | `run()` processes the incoming command. The SDK checks the requested value before calling the registered handler. A rejection does not update the cached value. | Watch the LED, then check the command outcome.                                                   |
-| Call `led.write(false)` from your application | The local write uses the same validation and handler path. If the value is already applied, the SDK may return `NoChange` without calling the handler.          | Check `WriteResult` and read the output or cached value.                                         |
-| Read `led.value()`                            | The device reads its cache, not the pin or the cloud.                                                                                                           | If you need physical confirmation, read a feedback input and report that observation separately. |
-
-<Note title="A value is not a receipt">
-  `accepted()` does not prove a report reached Console, and an online device
-  does not prove a particular stream is working. Check the matching published
-  key and type if only one stream is missing.
-</Note>
-
-Use `FLOVA_HAS_VALUE` before reading a value that may not have been restored or
-received yet:
-
-```cpp
-if (FLOVA_HAS_VALUE(relay) && FLOVA_READ(relay)) {
-  digitalWrite(2, HIGH);
-}
-```
+| Operation                  | Behavior                                                                                       |
+| -------------------------- | ---------------------------------------------------------------------------------------------- |
+| `temperature.report(23.4)` | Records an observation and submits it for delivery without calling a write handler.            |
+| `relay.onWrite(setRelay)`  | Registers the handler for local writes and remote commands.                                    |
+| `relay.write(true)`        | Requests a local change. An unchanged state can return `NoChange` without calling the handler. |
+| `relay.value()`            | Reads the cache. Check `relay.hasValue()` first.                                               |
+| `relay.snapshot()`         | Returns the cached value, update time, origin, quality, revision and pending delivery flag.    |
 
 ## Apply remote writes safely
 
-Remote commands arrive through `run()`:
-
-```cpp
-flova::WriteResult setRelay(bool enabled) {
-  digitalWrite(2, enabled ? HIGH : LOW);
-  return flova::accept();
-}
-
-void setup() {
-  FLOVA_ON_WRITE(relay, setRelay);
-}
-
-void loop() {
-  device.run();
-}
-```
-
-If hardware cannot accept a command, return a rejection instead of changing
-the local state. Keep the handler short. Queue long work for the application
-loop and return without blocking network processing.
-
-## Value types
-
-The public typed surface supports Boolean, integer, floating point, double, and
-text values. The C++ type must match the template's value type. Text values are
-bounded by the SDK build configuration, so check the returned value when your
-application accepts user-provided text.
-
-## Persistence and offline history
-
-For function signatures and return values, see [stream policies](../reference/#stream-policies).
-
-On managed ESP32, ESP8266, and Linux with Flova Link, the latest stream value
-lives in RAM by default (`PersistencePolicy::None`). `KeepLatest` is the
-default offline policy; it does not retain every sample or survive power loss
-on its own. To preserve a value across reboot or retain offline samples, opt in
-per stream before `begin()`:
-
-```cpp
-relay.persist(flova::PersistencePolicy::OnChange);
-temperature.persist(flova::PersistencePolicy::Deferred, 30000);
-
-flova::HistoryRetentionPolicy history;
-history.minimumIntervalMs = 60000;
-history.maximumRecords = 4;
-history.maximumAgeSeconds = 3600;
-temperature.offline(flova::OfflinePolicy::StoreHistory).retention(history);
-```
-
-`OnChange` skips unchanged storage writes without suppressing reports.
-`Persistent` (also called `Immediate`) writes each accepted update. `Deferred`
-starts its deadline at the first unsaved update; keep calling `run()` even
-offline. A power loss can discard pending values. Before an application-driven
-reset, call `stream.flush()` and check its result. History is independent of
-value persistence and bounded by the target's fixed storage capacity. These
-options do not turn off storage for provisioning, configuration, or commands.
-
-If a report is rejected, check the connection, the exact technical key, the
-value type, and the published template version. Presence alone does not prove
-that a datastream report was accepted.
-
-## Design the template contract
-
-Define the stream in Console before writing the firmware declaration. The
-following fields affect how the application should use the value:
-
-| Template choice                          | Firmware consequence                                                          |
-| ---------------------------------------- | ----------------------------------------------------------------------------- |
-| Boolean, integer, float, double, or text | Use the matching C++ type.                                                    |
-| Read-only                                | Report observations; do not attach a user command handler.                    |
-| Read/write                               | Apply remote writes and report the hardware result.                           |
-| Default value                            | Use it as an initial value only; the board still needs a safe hardware state. |
-| Minimum and maximum                      | Validate again before driving hardware.                                       |
-
-A datastream key is case-sensitive. `temperature`, `Temperature`, and
-`TEMPERATURE` are different keys. Renaming a key requires updating the template,
-firmware, dashboard bindings, automations, and any external clients together.
-
-## State, sample, command, and event
-
-The SDK supports different stream modes for different device behavior:
-
-- **State** represents the current value of a device or actuator.
-- **Sample** represents a measurement taken at a point in time.
-- **Command** represents an instruction for the device to apply.
-- **Event** represents an occurrence such as a button press or alarm.
-
-Use state for a relay that should be restored, sample for a temperature sensor,
-command for a one-shot action, and event for a notification that does not need
-to become the current value.
-
-## Inspect a stream
-
-The portable handle can expose more than the value:
-
-```cpp
-auto snapshot = relay.snapshot();
-if (snapshot.hasValue && snapshot.quality == flova::Quality::Good) {
-  applyRelay(snapshot.value);
-}
-```
-
-A snapshot can include the last update time, origin, quality, dirty state, and
-revision. Use it when the application needs to distinguish a restored value
-from a fresh sensor reading or a remote command.
-
-## Report accepted hardware state
-
-For a writable physical output, apply the command first and report the state
-that the hardware actually accepted:
+Register the handler in `setup()`. Implement `writeRelayHardware` for your
+board so it returns whether the output changed successfully.
 
 ```cpp
 flova::WriteResult setRelay(bool requested) {
-  const bool applied = writeRelayHardware(requested);
-  if (!applied) return flova::reject("hardware_rejected");
+  if (!writeRelayHardware(requested)) return flova::reject("hardware_rejected");
   return flova::accept();
-}
-
-void loop() {
-  device.run();
-  const bool measured = readRelayHardware();
-  FLOVA_REPORT(relay, measured, flova::Origin::PhysicalInput);
 }
 ```
 
-This keeps the cloud value aligned with the physical output when a relay,
-driver, or power controller refuses a request.
+The SDK calls the handler from `run()`. A rejection preserves the previous
+state. Keep the handler short. If the output has a feedback pin, report the
+measured state when it changes using `relay.report(measured, flova::Origin::PhysicalInput)`.
 
-## Capacity and retained history
+## Text values
 
-Embedded builds use bounded storage for datastreams, text, command results, and
-history. Set the build capacities for the board and product instead of adding
-unbounded containers. If the device reports queue overflow, dropped history, or
-storage failures, inspect configured capacities and the frequency of reports.
+Use `flova::Text` for UTF-8 strings. A report or command must fit one Link
+frame with its key and metadata. An oversized report returns
+`invalid_text_payload` and leaves the previous value intact.
 
-Do not report a sensor on every loop iteration. Sample at the rate the sensor
-needs, report meaningful changes, and keep the main loop available for network
-and hardware work.
+## Persistence and offline history
+
+When the connection drops, `report()` returns `offline`. The last accepted value
+stays in RAM until reboot. The SDK discards pending telemetry on disconnect.
+Keep calling `device.run()` and send a fresh reading when `device.ready()`
+returns true. Store timestamped samples in your application if you need a
+complete history.
 
 ## Command delivery and retries
 
-Flova Link records intent in writable storage and verifies it before calling
-hardware. If the command ledger is full or unavailable, the SDK returns
-`command_storage_unavailable` without applying the command. Retained results,
-including rejections, are returned on retries even after a reboot. If power
-fails after intent is saved but before the result is durably recorded, a retry
-returns `command_outcome_unknown` without executing the command again.
+The SDK caches command IDs and outcomes, including rejections, across reconnects.
+A matching retry reuses the cached outcome. If every slot awaits acknowledgement,
+a new command returns `command_queue_full`. Check `device.diagnostics().queueOverflow`
+when commands arrive in bursts.
 
-This is not an exactly-once guarantee: old delivered results can be evicted
-from the bounded ledger. Use expiring commands and idempotent handlers. When
-the outcome is unknown, read back the physical state before retrying manually.
-For scheduled commands, see [Cloud schedules](../scheduling/).
+A reboot clears the cache and newer commands can replace acknowledged results.
+Use expiring commands and make repeated requests safe. Check the physical state
+before retrying an operation with an unknown outcome.
 
 ## Debugging a missing value
 
-Check the path in this order:
+Check the published key, value type and access first. Inspect `result.reason`
+when `report()` fails. A successful return confirms local acceptance. Verify
+delivery in Console by checking the latest value and the selected history range.
 
-1. The device is online and the selected template is published.
-2. The firmware key matches the template key byte for byte.
-3. The C++ type matches the template value type.
-4. The report result is accepted.
-5. The latest value appears in Console.
-6. History contains a row in the selected time range.
-
-An online device can still have an undeclared or rejected datastream. Presence,
-queue acceptance, latest value, and history prove different parts of the path.
+See the [first sketch](../first-sketch/), [datastream helpers](../reference/#datastream-helpers)
+and [cloud schedules](../scheduling/).

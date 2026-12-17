@@ -17,7 +17,7 @@ Use an ESP32 with an LED on GPIO2 (active high), or connect an LED through a sui
 - **Arduino IDE:** [Install FlovaSDK](../install/), open **File → Examples → FlovaSDK → Basic**, select your board and port, then upload.
 - **PlatformIO:** Follow [Install](../install/) and use [the ESP32 starter](https://github.com/flova-platform/flova-sdk/blob/main/examples/firmware/src/main.cpp) or [the ESP8266 starter](https://github.com/flova-platform/flova-sdk/blob/main/examples/firmware/src/main-esp8266.cpp) as `src/main.cpp`.
 
-The examples use `FlovaEsp32` or `FlovaEsp8266` for Wi-Fi and provisioning. `FLOVA_ON_WRITE` links `led` to the board's output. The ESP8266 example uses the active-low built-in LED. Check the wiring and polarity for your board. For production, configure a device-unique 8–63 character WPA setup password.
+The examples use `FlovaEsp32` or `FlovaEsp8266` for Wi-Fi and provisioning. The `led.onWrite()` handler sets the output pin. The ESP8266 example uses the active-low built-in LED. Check the wiring and polarity for your board. For production, configure a device-unique 8–63 character WPA setup password.
 
 Before building for a fresh ESP32 or ESP8266, check that `#define FLOVA_ENABLE_SOFTAP 1` appears before the first Flova include or is set in the build flags. Without it, the board can reuse saved credentials but won’t create a setup hotspot. See [ESP build options](../reference/#esp-build-options).
 
@@ -29,4 +29,4 @@ In Console, create a device from the published Device Type and open its activati
 
 In [Studio](https://studio.flova.ir/), add a Toggle to a dashboard for the Device Type, bind it to the `led` datastream, and publish. Open the device in the Flova web app and use the Toggle. If the LED does not respond, check that the device is online, the key is exactly `led`, and GPIO and polarity match the firmware.
 
-Next: [Write your first sketch](../first-sketch/) or [learn how provisioning works](../provisioning/).
+[Write your first sketch](../first-sketch/) or [learn how provisioning works](../provisioning/).

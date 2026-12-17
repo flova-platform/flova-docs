@@ -10,14 +10,10 @@ occurrence is due. The device must be online. Missed occurrences are skipped;
 commands expire 60 seconds after the occurrence. Firmware safety checks still
 apply. No schedule is downloaded to the device.
 
-Firmware must opt in per writable stream before `begin()`:
-
-```cpp
-relay.scheduling(flova::Scheduling::CloudOnly);
-```
-
-The default is `flova::Scheduling::Disabled`. Console cannot enable a stream
-that firmware has not opted in. See [Console Automations](../../console/automations/).
+The current Link v3 SDK does not advertise cloud scheduling support.
+Registering `onWrite` alone does not enable Console schedules. Use a local
+timer for firmware-owned actions or check the device’s eligible actions in
+[Console Automations](../../console/automations/).
 
 ## Local timers
 

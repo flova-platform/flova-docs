@@ -12,7 +12,7 @@ toggle to turn an LED on and off. No temperature sensor is required.
 **You need:** an ESP32, an LED with a series resistor connected to a suitable
 output pin and ground, a USB data cable, Wi-Fi, and a Flova workspace. The
 sketch uses GPIO2; change `LED_PIN` to match your board and wiring. Use
-[Arduino IDE or PlatformIO](../install/) with SDK `0.6.0`, or start with the
+[Arduino IDE or PlatformIO](../install/) with FlovaSDK `1.0`, or start with the
 ESP32 LED starter in [Flova IDE](../ide/) and replace its sketch source.
 
 <Note title="Is this your first Flova device?">
@@ -65,8 +65,8 @@ pio device monitor -b 115200
 
 constexpr uint8_t LED_PIN = 2;
 FlovaEsp32 device;
-auto led = FLOVA_DATASTREAM(device, bool, "led");
-auto temperature = FLOVA_DATASTREAM(device, double, "temperature");
+auto led = device.stream<bool>("led");
+auto temperature = device.stream<double>("temperature");
 bool started = false;
 
 void setLed(bool on) {
@@ -96,17 +96,17 @@ void loop() {
   lastSampleMs = now;
 
   const double sample = 22.0 + (now / 5000) % 5;
-  const auto result = FLOVA_REPORT(temperature, sample);
+  const auto result = temperature.report(sample);
   if (!result.accepted()) Serial.println(result.reason);
 }
 ```
 
-| In the sketch                                                                   | What the SDK does                                                                                                                                              |
-| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`FLOVA_DATASTREAM(...)`](../reference/#flova_datastream)                       | Creates a handle to a case-sensitive key in the Device Type. Register a handler or set a policy, such as `mode(Sample)`, to resolve the stream before startup. |
-| [`led.tryOnWrite(setLed)`](../reference/#flova_on_write)                        | Registers the function that applies an LED command. The return value tells you whether registration worked.                                                    |
-| [`device.begin()`](../reference/#begin) and [`device.run()`](../reference/#run) | Start the device, then keep advancing setup, reconnects, and incoming commands. `begin()` success does not mean the device is online.                          |
-| [`FLOVA_REPORT(temperature, sample)`](../reference/#flova_report)               | Submits an observation without running the LED handler. `accepted()` confirms local acceptance; check Console for delivery.                                    |
+| In the sketch                                                                   | What the SDK does                                                                                                                     |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| [`device.stream<T>(key)`](../reference/#flova_datastream)                       | Registers a local typed handle. The case-sensitive key must match the published Device Type.                                          |
+| [`led.tryOnWrite(setLed)`](../reference/#flova_on_write)                        | Registers the function that applies an LED command. The return value tells you whether registration worked.                           |
+| [`device.begin()`](../reference/#begin) and [`device.run()`](../reference/#run) | Start the device, then keep advancing setup, reconnects, and incoming commands. `begin()` success does not mean the device is online. |
+| [`temperature.report(sample)`](../reference/#flova_report)                      | Submits an observation without running the LED handler. `accepted()` confirms local acceptance; check Console for delivery.           |
 
 The `millis()` check samples every five seconds without making `run()` wait.
 To run multiple periodic tasks without writing a separate time check for each,

@@ -1,229 +1,99 @@
 ---
-title: "Install and choose a target"
-description: "Install FlovaSDK for Arduino, PlatformIO, Linux, or a portable C++11 device."
+title: "Install FlovaSDK"
+description: "Set up Arduino IDE, PlatformIO or a Linux application from the SDK source."
 ---
 
-import { Tab, Tabs } from "fumadocs-ui/components/tabs";
-
-FlovaSDK is distributed as an Arduino and PlatformIO library for ESP32 and
-ESP8266. Linux applications use the CMake package. A portable device can use
-the embedded core with its own platform services.
-
-Install FlovaSDK `0.6.0` or a compatible release. You can also [install from
-source](#install-from-source) or build in the browser with [Flova IDE](../ide/).
-
-## Pick the integration model first
-
-| You have                        | Start with                     | The application owns                                           |
-| ------------------------------- | ------------------------------ | -------------------------------------------------------------- |
-| An existing Arduino application | `FlovaEsp32` or `FlovaEsp8266` | GPIO, sensors, and the main loop; the SDK owns setup and Wi-Fi |
-| A Raspberry Pi or Linux host    | `FlovaLinux`                   | The process, event loop, service supervisor, and hardware      |
-| Another C++11 board or gateway  | `flova::Device`                | Link, storage, clock, logger, and board integration            |
-
-Use the [Quick start](../quickstart/) if you want a working ESP32 device first.
-Use this page when you need to select a target or set up a new project.
-
-## Arduino IDE and PlatformIO
-
-<Tabs items={['Arduino IDE', 'PlatformIO']} defaultIndex={0}>
-  <Tab>
-
-<Tabs items={['ESP32', 'ESP8266']} defaultIndex={0}>
-  <Tab>
-
-1. Open **Tools > Board > Boards Manager**.
-2. Search for `esp32` by Espressif Systems and install the board package.
-3. Open **Tools > Manage Libraries** and install `FlovaSDK`.
-4. Select the board and USB port under **Tools > Board** and **Tools > Port**.
-5. Include the common entry point:
-
-```cpp
-#define FLOVA_ENABLE_SOFTAP 1
-#include <FlovaSDK.h>
-```
-
-The header selects the ESP32 facade for the selected board. Use
-`FlovaEsp32` for Wi-Fi setup and reconnection.
-
-  </Tab>
-  <Tab>
-
-1. Open **Tools > Board > Boards Manager**.
-2. Search for `esp8266` by ESP8266 Community and install the board package.
-3. Open **Tools > Manage Libraries** and install `FlovaSDK`.
-4. Select the board's ESP8266 profile and USB port.
-5. Include the common entry point:
-
-```cpp
-#define FLOVA_ENABLE_SOFTAP 1
-#include <FlovaSDK.h>
-```
-
-Use `FlovaEsp8266` for Wi-Fi setup and reconnection.
-
-ESP8266 uses stock BearSSL. TLS connect and OTA work can pause the application
-loop for seconds and require a contiguous heap block. Use the memory profile
-recommended by the SDK and keep large buffers out of the sketch.
-
-  </Tab>
-</Tabs>
-
-</Tab>
-<Tab>
-
-<Tabs items={['ESP32', 'ESP8266']} defaultIndex={0}>
-  <Tab>
-
-Add the library to `platformio.ini`:
-
-```ini
-[env:esp32dev]
-platform = espressif32
-board = esp32dev
-framework = arduino
-lib_deps = flova-platform/FlovaSDK@^0.6.0
-```
-
-Build or upload with:
-
-```sh
-pio run
-pio run -t upload
-```
-
-  </Tab>
-  <Tab>
-
-Use the SDK's packaged ESP8266 PlatformIO profile or set the board and memory
-layout recommended for your target. A normal project still includes:
-
-```ini
-lib_deps = flova-platform/FlovaSDK@^0.6.0
-```
-
-Build or upload with the same commands:
-
-```sh
-pio run
-pio run -t upload
-```
-
-Keep a wired upload path available while tuning TLS, memory, or OTA behavior.
-
-  </Tab>
-</Tabs>
-
-</Tab>
-</Tabs>
-
-## Protect the setup network
-
-For production, pass a device-unique 8–63 character WPA password to the board class or define `FLOVA_SETUP_PASSWORD` before including the SDK. With no password the development setup network is open.
+This guide uses the FlovaSDK 1.0 source tree. If you use [Flova IDE](../ide/),
+open a starter project and continue with the [quick start](../quickstart/).
+For a local build, choose your platform below.
 
 ## Install from source
 
-From a [FlovaSDK checkout](https://github.com/flova-platform/flova-sdk) that
-contains `0.6.0`, create the standalone library:
+For ESP32 and ESP8266, run the export script from the root of the
+[SDK repository](https://github.com/flova-platform/flova-sdk). Choose an
+output directory that does not already exist.
 
 ```sh
 scripts/export_sdk_release.sh "$HOME/FlovaSDK"
 ```
 
-- **Arduino IDE:** ZIP the exported `FlovaSDK` folder, then choose **Sketch →
-  Include Library → Add .ZIP Library**. Use the exported package, not a ZIP
-  of the whole repository. If Arduino IDE finds multiple copies, check the
-  build output to confirm it selected the exported library.
-- **PlatformIO:** Replace the registry `lib_deps` entry with the path to the
-  export, such as `lib_deps = file:///home/you/FlovaSDK`. Use the absolute path
-  on your machine and keep the board settings from the matching profile.
+The exported folder contains the Arduino library, the Basic sketch and two
+PlatformIO profiles. Linux builds use the repository directly.
+
+## Arduino IDE
+
+1. Under **Tools → Board → Boards Manager**, install **esp32 by Espressif Systems**
+   or **esp8266 by ESP8266 Community**. If the package is missing, add the
+   [ESP32](https://espressif.github.io/arduino-esp32/package_esp32_index.json)
+   or [ESP8266](https://arduino.esp8266.com/stable/package_esp8266com_index.json)
+   index under **Preferences → Additional Boards Manager URLs**.
+2. Compress the exported `FlovaSDK` folder into a ZIP file. Choose
+   **Sketch → Include Library → Add .ZIP Library** and select that file.
+3. Connect the board with a USB data cable. Select the board and port under **Tools**.
+4. Open **File → Examples → FlovaSDK → Basic**, upload the sketch and open
+   **Serial Monitor** at `115200` baud. Follow the [activation steps](../quickstart/).
+
+## PlatformIO
+
+Copy the matching starter from `FlovaSDK/extras/platformio/`. In
+`platformio.ini`, point `lib_deps` to the absolute path of your exported
+library. This example covers both boards.
+
+```ini
+[env]
+framework = arduino
+monitor_speed = 115200
+lib_deps = file:///home/you/FlovaSDK
+
+[env:esp32dev]
+platform = espressif32@7.0.1
+board = esp32dev
+
+[env:nodemcuv2]
+platform = espressif8266@4.2.1
+board = nodemcuv2
+```
+
+Use `esp32dev` for the ESP32 starter or substitute `nodemcuv2` for the ESP8266 starter.
+
+```sh
+pio run -e esp32dev
+pio run -e esp32dev -t upload
+pio device monitor -b 115200
+```
+
+Keep the default ESP8266 MMU settings. If uploading fails, close other serial
+monitors and check that the selected port disappears when you unplug the board.
+
+## Protect the setup network
+
+The starter enables `FLOVA_ENABLE_SOFTAP`. By default its setup network is open.
+For production, set a unique 8–63 character WPA password for each device with
+`FLOVA_SETUP_PASSWORD` before including `FlovaSDK.h`. See [Provisioning](../provisioning/).
 
 ## Linux and Raspberry Pi
 
-Install the native dependencies and build the package from the firmware
-repository:
+On Debian or Ubuntu, run these commands from the SDK repository.
 
 ```sh
-sudo apt install cmake libssl-dev
-cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr/local
-cmake --build build
-sudo cmake --install build
+sudo apt install build-essential cmake libssl-dev
+cmake -S . -B build/linux -DBUILD_TESTING=OFF -DCMAKE_INSTALL_PREFIX=/usr/local
+cmake --build build/linux
+sudo cmake --install build/linux
 ```
 
-Link the installed package from your application:
+In your application's `CMakeLists.txt`, add the installed package and link the target.
 
 ```cmake
 find_package(FlovaLinux CONFIG REQUIRED)
+add_executable(my_device main.cpp)
 target_link_libraries(my_device PRIVATE Flova::Linux)
 ```
 
-Then use the same typed datastream model:
+Use [the Linux example](https://github.com/flova-platform/flova-sdk/blob/main/examples/linux-device/main.cpp)
+as `main.cpp`. Set `FLOVA_LINK_URL`, `FLOVA_DEVICE_ID` and `FLOVA_DEVICE_SECRET`
+in the service's protected environment. The process needs write access to
+`FLOVA_STATE_DIRECTORY`, which defaults to `/var/lib/flova/device`.
 
-```cpp
-#include <FlovaLinux.h>
-
-FlovaLinux device;
-auto relay = FLOVA_DATASTREAM(device, bool, "relay");
-
-int main() {
-  if (!device.begin()) return 1;
-  for (;;) device.run();
-}
-```
-
-The default constructor reads `FLOVA_LINK_URL`, `FLOVA_DEVICE_ID`, and
-`FLOVA_DEVICE_SECRET` from the process environment. Supply them through your
-service's protected configuration rather than compiling them into the program.
-The process user needs writable access to `FLOVA_STATE_DIRECTORY` (default
-`/var/lib/flova/device`). If `begin()` fails, check `lastError()` before
-starting the loop. In production, call `run()` from your poll or event loop;
-command checkpoints and application handlers run synchronously.
-
-## Portable boards
-
-The portable core has no Arduino, ESP, Wi-Fi, filesystem, exception, or RTTI
-requirement in its public include path. A custom port supplies
-`flova::Link`, `flova::Storage`, `flova::Clock`, and `flova::Logger`, then
-constructs `flova::Device`.
-
-Use [Advanced firmware](../advanced/) when the target needs a custom network,
-gateway, Ethernet chip, or service supervisor.
-
-## Installation checks
-
-After installation, check the following before debugging application logic:
-
-1. The board package matches the physical board.
-2. The selected serial port changes when you unplug and reconnect the board.
-3. The project can compile an empty sketch with `#include <FlovaSDK.h>`.
-4. The selected target matches the class in the sketch.
-5. The device has a published template with matching datastream keys.
-
-If the library is found but the board does not connect, inspect Wi-Fi readiness,
-time or TLS readiness, provisioning state, and the device status separately.
-
-## Arduino IDE: complete walkthrough
-
-Use this path when you want to compile and upload from the Arduino IDE rather
-than PlatformIO.
-
-1. Install the latest Arduino IDE.
-2. Open **Tools → Board → Boards Manager** and install the board package for
-   your target: **esp32 by Espressif Systems** or **esp8266 by ESP8266
-   Community**. If the package does not appear, add the vendor index under
-   **File → Preferences → Additional Boards Manager URLs**:
-   [ESP32](https://espressif.github.io/arduino-esp32/package_esp32_index.json)
-   or [ESP8266](https://arduino.esp8266.com/stable/package_esp8266com_index.json).
-3. Open **Tools → Manage Libraries**, search for **FlovaSDK**, and install
-   version `0.6.0` or the latest compatible release.
-4. Connect the board with a USB data cable. Select the physical board under
-   **Tools → Board** and its serial device under **Tools → Port**.
-5. Open **File → Examples → FlovaSDK → Basic** and follow [Quick start](../quickstart/).
-6. Select **Sketch → Upload**. Open **Tools → Serial Monitor**, set the speed
-   printed by the example (normally `115200`), and complete provisioning from
-   Flova when the setup network appears.
-
-For ESP8266, keep the board's tested **Tools → MMU** setting and avoid adding
-large buffers to the sketch. TLS and OTA can temporarily require a contiguous
-heap block. If no port appears, install the board's USB-serial driver, try a
-data cable, and reconnect the board. If upload fails, close other serial
-monitors and confirm the selected board, port, and boot mode.
+For custom boards, see [Advanced integrations](../advanced/). If compilation
+succeeds but the device stays offline, follow the [connection checks](../transports/).

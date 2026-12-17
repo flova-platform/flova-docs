@@ -1,236 +1,84 @@
 ---
-title: "Datastreamها"
-description: "وضعیت نوع‌دار برنامه، Report حسگر و فرمان‌های راه دور را به Flova وصل کنید."
+title: "دیتاستریم‌ها"
+description: "مقدار حسگر را بفرستید، فرمان بگیرید و آخرین وضعیت دستگاه را بخوانید."
 ---
 
-یک دیتاستریم مقدار نوع‌داری است که میان Firmware، Console، Studio و داشبورد
-منتشرشده مشترک است. کلید فنی آن باید دقیقاً با کلید قالب منتشرشده یکسان باشد.
+دیتاستریم یک مقدار در فریم‌ور را به نوع دستگاه منتشرشده وصل می‌کند. در کنسول
+برای `temperature` نوع عددی و دسترسی فقط‌خواندنی و برای `relay` نوع بولی و
+دسترسی خواندن و نوشتن را انتخاب کنید. بزرگی و کوچکی حروف کلید مهم است.
 
-## تعریف Datastream
+## تعریف دیتاستریم
 
-توابع کمکی Arduino برنامه را کوتاه نگه می‌دارند:
-
-```cpp
-auto temperature = FLOVA_DATASTREAM(device, float, "temperature");
-auto relay = FLOVA_DATASTREAM(device, bool, "relay");
-```
-
-در هستهٔ قابل‌حمل، از `device.datastream<bool>("relay")` استفاده کنید.
-پیش از `begin()`، Handler یا سیاست ثبت کنید یا Handle نوع‌دار بگیرید؛ Engine هنگام دریافت گزارش، کلیدها را
-با قالب منتشرشده بررسی می‌کند. تعریف در Firmware به‌تنهایی، بدون کلید متناظر
-در قالب، دیتاستریم را در کنسول نمایش نمی‌دهد. تفاوت Handleها را در
-[`FLOVA_DATASTREAM`](../reference/#flova_datastream) ببینید.
-
-## ماندگاری مقدار و تاریخچهٔ آفلاین
-
-امضای متدها و نتیجه‌ها در [سیاست‌های دیتاستریم](../reference/#stream-policies) آمده‌اند.
-
-در ESP32، ESP8266 و Linux مدیریت‌شده با Flova Link، آخرین مقدار به‌طور
-پیش‌فرض در RAM است (`PersistencePolicy::None`). سیاست آفلاین `KeepLatest`
-همهٔ نمونه‌ها را نگه نمی‌دارد و به‌تنهایی در قطع برق ماندگار نیست. گزینه‌ها
-را برای هر دیتاستریم پیش از `begin()` تنظیم کنید:
+هر دو دیتاستریم را پیش از `device.begin()` ثبت کنید تا در صورت نیاز حافظهٔ بیشتری
+به آن‌ها اختصاص یابد. با `valid()` موفقیت ثبت روی برد را بررسی کنید.
+سرور کلید، نوع و سطح دسترسی را با نسخهٔ منتشرشده می‌سنجد.
 
 ```cpp
-relay.persist(flova::PersistencePolicy::OnChange);
-temperature.persist(flova::PersistencePolicy::Deferred, 30000);
-
-flova::HistoryRetentionPolicy history;
-history.minimumIntervalMs = 60000;
-history.maximumRecords = 4;
-history.maximumAgeSeconds = 3600;
-temperature.offline(flova::OfflinePolicy::StoreHistory).retention(history);
+auto temperature = device.stream<double>("temperature");
+auto relay = device.stream<bool>("relay");
 ```
 
-`OnChange` نوشتن مقدار تکراری در Storage را حذف می‌کند، نه ارسال گزارش را.
-`Persistent` (یا `Immediate`) هر به‌روزرسانی پذیرفته‌شده را می‌نویسد.
-مهلت `Deferred` از اولین تغییر ذخیره‌نشده شروع می‌شود؛ حتی آفلاین هم
-`run()` را ادامه دهید. قطع برق می‌تواند تغییرات ذخیره‌نشده را از بین ببرد.
-پیش از Reset از طرف برنامه، نتیجهٔ `stream.flush()` را بررسی کنید. ظرفیت
-تاریخچه محدود و مستقل از ماندگاری مقدار است. این تنظیمات Storage لازم برای
-راه‌اندازی، پیکربندی یا فرمان‌ها را غیرفعال نمی‌کنند.
+برای هر نمونهٔ دما `temperature.mode(flova::Mode::Sample)` را انتخاب کنید.
+حالت پیش‌فرض `State` برای وضعیت رله مناسب است. برای اجرای یک عمل از `Command`
+و برای ثبت رخدادی مانند فشردن دکمه از `Event` استفاده کنید.
 
-## تحویل و تکرار فرمان
+## خواندن و تغییر مقدار
 
-Flova Link پیش از فراخوانی سخت‌افزار، قصد اجرای فرمان را در Storage می‌نویسد
-و بررسی می‌کند. اگر دفتر فرمان پر یا در دسترس نباشد، فرمان اجرا نمی‌شود
-و نتیجه `command_storage_unavailable` است. اجرای دوبارهٔ درخواست، تا زمانی
-که نتیجه در دفتر باقی مانده، همان نتیجه را حتی پس از راه‌اندازی مجدد برمی‌گرداند.
-اگر برق پس از ثبت قصد و پیش از ثبت نهایی نتیجه قطع شود، درخواست تکراری
-بدون اجرای دوباره `command_outcome_unknown` می‌گیرد.
+| فراخوانی                   | نتیجه                                                                                                   |
+| -------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `temperature.report(23.4)` | مقدار را ثبت و برای ارسال آماده می‌کند. تابع اجرای فرمان فراخوانی نمی‌شود.                              |
+| `relay.onWrite(setRelay)`  | تابع اجرای فرمان‌های محلی و راه دور را ثبت می‌کند.                                                      |
+| `relay.write(true)`        | درخواست روشن شدن رله را می‌دهد. اگر رله روشن باشد، ممکن است بدون اجرای دوبارهٔ فرمان، `NoChange` برگردد. |
+| `relay.value()`            | مقدار ذخیره‌شده در حافظه را می‌خواند. ابتدا `relay.hasValue()` را بررسی کنید.                           |
+| `relay.snapshot()`         | مقدار، زمان آخرین تغییر، منبع، کیفیت، شمارهٔ نسخه و وضعیت ارسال را برمی‌گرداند.                          |
 
-تضمین اجرای دقیقاً یک‌باره وجود ندارد: نتیجه‌های قدیمیِ تحویل‌شده ممکن است
-حذف شوند. برای فرمان مهلت بگذارید و Handler را طوری بنویسید که تکرارش بی‌خطر
-باشد. اگر نتیجه نامعلوم است، پیش از تلاش مجدد وضعیت واقعی سخت‌افزار را بخوانید.
-برای فرمان‌های زمان‌دار، [زمان‌بندی ابری](../scheduling/) را ببینید.
+## اجرای فرمان
 
-## چهار مسیر کار با وضعیت
-
-```cpp
-FLOVA_ON_WRITE(relay, setRelay);       // فرمان راه دور
-FLOVA_WRITE(relay, true);              // فرمان محلی برنامه
-FLOVA_REPORT(temperature, 23.4f);      // مشاهدهٔ حسگر یا Hardware
-bool enabled = FLOVA_READ(relay);      // مقدار Cache محلی
-```
-
-## مسیر هر مقدار را در SDK دنبال کنید
-
-در [اولین اسکچ](../first-sketch/) می‌توانید این چهار مسیر را جداگانه ببینید:
-
-| آزمایش                                    | رفتار Firmware                                                                                                                            | محل بررسی                                                               |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| منتظر نمونهٔ دما بمانید                    | `report()` مقدار محلی را به‌روز و برای ارسال ثبت می‌کند؛ پایه‌ای را تغییر نمی‌دهد.                                                        | نتیجهٔ گزارش در Firmware و سپس آخرین دما در کنسول.                       |
-| LED را از داشبورد تغییر دهید              | `run()` فرمان ورودی را پردازش می‌کند. SDK پیش از فراخوانی Handler مقدار را بررسی می‌کند. رد فرمان مقدار محلی را تغییر نمی‌دهد.            | LED و سپس نتیجهٔ فرمان.                                                  |
-| در برنامه `led.write(false)` را صدا بزنید | نوشتن محلی از همان اعتبارسنجی و Handler استفاده می‌کند. اگر مقدار قبلاً اعمال شده باشد، ممکن است بدون اجرای Handler نتیجهٔ `NoChange` بدهد. | `WriteResult` و خروجی یا مقدار محلی.                                    |
-| `led.value()` را بخوانید                  | دستگاه مقدار محلی را می‌خواند، نه پایه یا سرویس ابری.                                                                                     | برای تأیید وضعیت فیزیکی، ورودی بازخورد را جداگانه بخوانید و گزارش کنید. |
-
-<Note title="مقدار، رسید تحویل نیست">
-  `accepted()` ثابت نمی‌کند گزارش به کنسول رسیده و آنلاین بودن دستگاه هم کارکرد
-  یک دیتاستریم خاص را ثابت نمی‌کند. اگر فقط یک مقدار غایب است، کلید و نوع
-  منتشرشده را بررسی کنید.
-</Note>
-
-<code>FLOVA_READ</code> و <code>value()</code> Cache محلی را می‌خوانند و درخواست
-Network نمی‌فرستند. <code>FLOVA_REPORT</code> یک مشاهده را ثبت می‌کند و Handler
-نوشتن را اجرا نمی‌کند. برای نمونه‌های بررسی نتیجه،
-[`FLOVA_REPORT`](../reference/#flova_report) و
-[`FLOVA_WRITE`](../reference/#flova_write) را ببینید.
-
-پیش از خواندن مقداری که ممکن است هنوز Restore یا دریافت نشده باشد،
-
-<code>FLOVA_HAS_VALUE</code> را بررسی کنید:
-
-```cpp
-if (FLOVA_HAS_VALUE(relay) && FLOVA_READ(relay)) {
-  digitalWrite(2, HIGH);
-}
-```
-
-## اعمال امن فرمان راه دور
-
-فرمان‌ها از مسیر <code>run()</code> به Handler می‌رسند:
-
-```cpp
-flova::WriteResult setRelay(bool enabled) {
-  digitalWrite(2, enabled ? HIGH : LOW);
-  return flova::accept();
-}
-
-void setup() {
-  FLOVA_ON_WRITE(relay, setRelay);
-}
-
-void loop() {
-  device.run();
-}
-```
-
-اگر Hardware فرمان را نمی‌پذیرد، به‌جای تغییر وضعیت محلی یک Rejection برگردانید.
-Handler باید کوتاه باشد. کار طولانی را در State برنامه قرار دهید تا حلقهٔ
-اصلی آن را انجام دهد و پردازش Connection متوقف نشود.
-
-## Typeهای مقدار
-
-سطح Typeدار عمومی از Boolean، عدد صحیح، عدد اعشاری، Double و متن محدود
-پشتیبانی می‌کند. Type زبان C++ باید با Type تعریف‌شده در Template یکی باشد.
-طول متن به ظرفیت Build وابسته است؛ اگر متن از کاربر می‌گیرید، نتیجه و محدودیت
-آن را پیش از اعمال به Hardware بررسی کنید.
-
-## Offline و Connection دوباره
-
-Cache محلی اجازه می‌دهد Hardware هنگام قطع Network از آخرین مقدار Accepted
-استفاده کند. سیاست Offline به نوع Stream و Configuration Firmware بستگی دارد.
-پس از Connection دوباره، SDK بر اساس همان سیاست وضعیت را Sync می‌کند.
-
-اگر Report رد شد، Network، Connection، Technical Key، Type مقدار و Version
-Template را بررسی کنید. Online بودن Device به‌تنهایی Accepted بودن Report را
-ثابت نمی‌کند.
-
-## طراحی قرارداد Template
-
-Datastream را ابتدا در Console تعریف کنید و بعد Declaration متناظر Firmware را
-بنویسید. انتخاب‌های Template رفتار برنامه را مشخص می‌کنند:
-
-| انتخاب Template                         | نتیجه در Firmware                                             |
-| --------------------------------------- | ------------------------------------------------------------- |
-| Boolean، Integer، Float، Double یا Text | از Type متناظر C++ استفاده کنید.                              |
-| Read-only                               | Observation را Report کنید و Handler فرمان نسازید.            |
-| Read/write                              | فرمان راه دور را اعمال و نتیجهٔ واقعی Hardware را Report کنید. |
-| Default Value                           | فقط مقدار اولیه است؛ Hardware هنوز به Safe State نیاز دارد.   |
-| Minimum و Maximum                       | پیش از اعمال به Hardware دوباره Validate کنید.                |
-
-Technical Key به حروف بزرگ و کوچک حساس است. <code>temperature</code>،
-
-<code>Temperature</code> و <code>TEMPERATURE</code> سه Key متفاوت‌اند. تغییر Key
-باید هم‌زمان در Template، Firmware، Dashboard، Automation و Clientهای بیرونی
-انجام شود.
-
-## State، Sample، Command و Event
-
-برای مقدار فعلی Device یا Actuator از State استفاده کنید؛ برای اندازه‌گیری
-در یک لحظه از Sample؛ برای دستوری که Device باید اعمال کند از Command؛ و برای
-وقوعی مانند فشردن Button یا Alarm از Event. یک Relay که باید پس از Restart
-بازیابی شود معمولاً State است، در حالی که دمای حس‌شده Sample و یک Trigger
-یک‌بارمصرف Command یا Event است.
-
-این انتخاب روی Restore، History، Dashboard و رفتار Offline اثر می‌گذارد.
-پیش از ساخت Template مشخص کنید که مقدار باید «آخرین وضعیت» باشد یا «یک
-اندازه‌گیری مستقل».
-
-## خواندن نمای کامل Datastream
-
-Handle قابل انتقال می‌تواند اطلاعاتی بیشتر از Value بدهد:
-
-```cpp
-auto snapshot = relay.snapshot();
-if (snapshot.hasValue && snapshot.quality == flova::Quality::Good) {
-  applyRelay(snapshot.value);
-}
-```
-
-Snapshot می‌تواند زمان آخرین تغییر، Origin، Quality، Dirty بودن و Revision را
-شامل شود. وقتی برنامه باید مقدار Restoreشده را از Sensor تازه یا Command راه
-دور جدا کند، از Snapshot استفاده کنید.
-
-## Report کردن وضعیت واقعی Hardware
-
-برای یک خروجی فیزیکی، ابتدا Command را اعمال کنید و سپس چیزی را Report کنید
-که Hardware واقعاً پذیرفته است:
+در `setup()` تابع `setRelay` را ثبت کنید. تابع `writeRelayHardware` را برای برد
+خودتان بنویسید تا موفقیت یا شکست تغییر خروجی را برگرداند.
 
 ```cpp
 flova::WriteResult setRelay(bool requested) {
-  const bool applied = writeRelayHardware(requested);
-  if (!applied) return flova::reject("hardware_rejected");
+  if (!writeRelayHardware(requested)) return flova::reject("hardware_rejected");
   return flova::accept();
-}
-
-void loop() {
-  device.run();
-  const bool measured = readRelayHardware();
-  FLOVA_REPORT(relay, measured, flova::Origin::PhysicalInput);
 }
 ```
 
-به این ترتیب Value در Cloud با خروجی واقعی Relay، Driver یا Power Controller
-هماهنگ می‌ماند، حتی اگر Hardware به دلیل خطای برق یا محدودیت مکانیکی فرمان را
-نپذیرد.
+فرمان هنگام اجرای `run()` پردازش می‌شود. با رد فرمان، مقدار قبلی حفظ می‌شود.
+اجرای تابع را کوتاه نگه دارید. اگر پایه‌ای برای خواندن وضعیت واقعی رله دارید،
+تغییر آن را با `relay.report(measured, flova::Origin::PhysicalInput)` گزارش کنید.
 
-## ظرفیت و History
+## مقدارهای متنی
 
-Buildهای Embedded برای Datastream، Text، نتیجهٔ Command و History ظرفیت
-محدود دارند. ظرفیت را برای Board و محصول برنامه‌ریزی کنید و Container بدون
-حدی اضافه نکنید. Queue Overflow، History حذف‌شده یا خطای Storage نشانهٔ آن
-است که باید Resource Plan یا نرخ Report را بررسی کنید.
+برای متن UTF-8 از `flova::Text` استفاده کنید. هر گزارش یا فرمان باید همراه با
+کلید و اطلاعات جانبی در یک فریم جا بگیرد. اگر گزارش بیش از حد بزرگ باشد،
+`invalid_text_payload` برمی‌گردد و مقدار قبلی حفظ می‌شود.
 
-Sensor را در هر دور Loop Report نکنید. با نرخ مناسب Sample بگیرید، تغییرهای
-معنادار را Report کنید و زمان کافی برای Network و Hardware باقی بگذارید.
+## ماندگاری مقدار و تاریخچهٔ آفلاین [#persistence-and-offline-history]
 
-## بررسی یک Value گمشده
+هنگام قطع اتصال، `report()` نتیجهٔ `offline` را برمی‌گرداند. آخرین مقدار پذیرفته‌شده
+تا راه‌اندازی دوباره در حافظه می‌ماند، ولی گزارش‌های در انتظار ارسال حذف می‌شوند.
+فراخوانی `device.run()` را ادامه دهید و پس از آماده شدن دستگاه، حسگر را دوباره
+بخوانید و نتیجه را بفرستید. اگر به تاریخچهٔ کامل نیاز دارید، نمونه‌ها را همراه با
+زمان ثبت در برنامهٔ خود ذخیره کنید.
 
-مسیر را به همین ترتیب بررسی کنید: Device Online باشد و Template انتخاب‌شده
-منتشر شده باشد؛ Key Firmware با Key Template بایت‌به‌بایت یکی باشد؛ C++ Type
-با Value Type هماهنگ باشد؛ نتیجهٔ Report Accepted باشد؛ Latest Value در Console
-دیده شود؛ و در بازهٔ زمانی انتخاب‌شده یک ردیف در History وجود داشته باشد.
+## تحویل و تکرار فرمان
 
-Online بودن، Queue Acceptance، Latest Value و History بخش‌های متفاوت مسیر را
-ثابت می‌کنند. Device می‌تواند Online باشد اما Datastream تعریف‌نشده یا Report
-ردشده داشته باشد.
+شناسه و نتیجهٔ فرمان، حتی در صورت رد شدن، پس از قطع و وصل ارتباط در حافظه
+می‌ماند. اگر همان فرمان دوباره برسد، دستگاه نتیجهٔ قبلی را برمی‌گرداند.
+وقتی همهٔ پاسخ‌ها در انتظار تأیید باشند، دستگاه فرمان تازه را با
+`command_queue_full` رد می‌کند. برای بررسی پر شدن صف از
+`device.diagnostics().queueOverflow` استفاده کنید.
+
+راه‌اندازی دوباره حافظهٔ فرمان‌ها را پاک می‌کند. فرمان‌های تازه هم ممکن است جای
+نتایج تأییدشده را بگیرند. برای فرمان‌ها زمان انقضا تعیین کنید و اجرای دوباره را
+ایمن طراحی کنید. اگر نتیجه نامعلوم است، پیش از تکرار فرمان وضعیت واقعی خروجی را بخوانید.
+
+## عیب‌یابی گزارش
+
+کلید، نوع مقدار و دسترسی را در نسخهٔ منتشرشده بررسی کنید. اگر `report()` شکست
+خورد، `result.reason` را بخوانید. موفقیت این فراخوانی یعنی دستگاه گزارش را
+پذیرفته است. برای اطمینان از رسیدن گزارش، آخرین مقدار و بازهٔ تاریخچه را در کنسول ببینید.
+
+برای جزئیات بیشتر به [اولین اسکچ](../first-sketch/)، [توابع دیتاستریم](../reference/#datastream-helpers)
+و [زمان‌بندی ابری](../scheduling/) مراجعه کنید.

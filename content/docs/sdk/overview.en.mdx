@@ -1,111 +1,38 @@
 ---
-title: "SDK overview"
-description: "Build connected Linux, ESP32, and ESP8266 devices with FlovaSDK."
+title: "FlovaSDK overview"
+description: "Choose a device integration, connect a board and exchange data with Flova."
 ---
 
-FlovaSDK connects an application or firmware image to Flova. It gives your code
-typed datastreams, local cached state, remote commands, configuration, device
-identity, and a `run()` loop that fits the board's normal event loop.
+FlovaSDK connects ESP32, ESP8266 and Linux devices to Flova over TLS.
+Your application reads sensors and drives outputs. The SDK maintains the
+connection, delivers commands and saves settings.
 
-The SDK supports ESP32, ESP8266, Linux, and portable C++11 applications. The
-same datastream model works with the managed or explicitly composed Flova Link runtime.
+## Start with a working device
 
-## Choose an integration model
+- [Control an LED](../quickstart/) with a starter project and a dashboard.
+- [Write your first sketch](../first-sketch/) to send temperature readings and handle commands.
+- Build in [Flova IDE](../ide/) or [install the SDK locally](../install/).
 
-| Model                        | Use it when                                                                          |
-| ---------------------------- | ------------------------------------------------------------------------------------ |
-| Arduino with managed Wi-Fi   | Your application owns GPIO and sensors; the SDK owns setup and Wi-Fi.                |
-| Application-owned networking | Your application supplies its network and setup services to `FlovaClient`.           |
-| Linux device                 | A Raspberry Pi or Linux host runs the device process and its own service supervisor. |
-| Portable device              | Your board supplies the SDK's link, storage, clock, and logger services.             |
+## Choose an integration
 
-Start with [Quick start](../quickstart/) for an ESP32. Then read [Datastreams](../datastreams/)
-to connect application state to Console and Studio.
+| Target                      | Starting point                                                                                |
+| --------------------------- | --------------------------------------------------------------------------------------------- |
+| ESP32 or ESP8266 with Wi-Fi | Use `FlovaEsp32` or `FlovaEsp8266`. Enable a [setup method](../provisioning/) for new boards. |
+| ESP32 with Ethernet         | Configure the PHY and pins for `FlovaEsp32Ethernet`.                                          |
+| Linux or Raspberry Pi       | Use `FlovaLinux`. The operating system manages networking and process restarts.               |
+| Custom hardware             | Provide the transport, storage, clock and logger for `flova::Device`.                         |
 
-Use [Flova IDE](../ide/) to edit, build and upload from Console, or [Install](../install/)
-to set up Arduino IDE, PlatformIO or Linux locally.
+See [Advanced integrations](../advanced/) for application-managed networking and custom boards.
 
-## Public SDK surface
+## Connect firmware to a template
 
-Most Arduino projects need one include:
+Create and publish a device type in Console. In firmware, register each
+[datastream](../datastreams/) and [setting](../configuration/) with the same
+key and type before calling `begin()`. Keys are case-sensitive.
 
-```cpp
-#include <FlovaSDK.h>
-```
+Call `run()` frequently, even during an outage. It processes incoming commands
+and reconnects the device. Keep handlers short so they leave time for both.
+After reconnecting, send a fresh reading and check the latest value in Console.
 
-The common application helpers are `FLOVA_DATASTREAM`, `FLOVA_WRITE`,
-`FLOVA_READ`, `FLOVA_REPORT`, `FLOVA_ON_WRITE`, and `FLOVA_HAS_VALUE`.
-Advanced applications can use the typed C++ API directly:
-
-```cpp
-auto relay = device.datastream<bool>("relay");
-relay.onWrite(setRelay);
-relay.write(true);
-relay.report(sensorValue);
-bool current = relay.value();
-```
-
-Datastream keys must match the published device template. The application owns
-the hardware action. The SDK delivers remote writes from `run()`, so callbacks
-should be short and should not block the board loop.
-
-## How the SDK fits into a Flova product
-
-The device side usually has five layers:
-
-1. **Your application** reads sensors, drives outputs, owns product rules, and
-   decides how the board starts and recovers.
-2. **The SDK facade** exposes typed datastreams, settings, provisioning, status,
-   and the normal `run()` lifecycle.
-3. **The transport** carries bounded commands, reports, configuration, and
-   presence to Flova.
-4. **The published template** defines the keys, value types, access rules,
-   settings, and limits that the device can use.
-5. **Console and Studio** manage the template, device, dashboard, telemetry,
-   automation, and firmware rollout.
-
-The SDK does not turn an arbitrary GPIO project into a product automatically.
-Your code still decides what a sensor reading means, whether an output is safe,
-and what should happen when power or network access disappears.
-
-## The device loop
-
-In `setup()`, start the board services your application owns, then call
-`device.begin()`. In the regular `loop()`, run your sensor and hardware work and
-call `device.run()` often. The SDK handles connection work and applies remote
-commands from this normal application context.
-
-Flova Link v2 sends datastream keys directly in CBOR over MQTT/TLS. The device
-can report after authentication. Engine checks each key, type and access mode
-against the published template. A connected device does not by itself prove that a particular report was
-accepted; check the report result and the resulting value in Console.
-
-## Learn by building
-
-<Cards>
-  <Card
-    title="1. Connect your first device"
-    description="Upload the LED firmware example, activate an ESP32, and control it from a dashboard."
-    href="../quickstart/"
-  />
-  <Card
-    title="2. Write your first sketch"
-    description="Send simulated temperature to Console and handle an LED command in your own C++ code."
-    href="../first-sketch/"
-  />
-  <Card
-    title="3. Handle outages and reboots"
-    description="Choose what to keep offline, what to restore on reboot, and how to handle command retries."
-    href="../datastreams/"
-  />
-  <Card
-    title="4. Build an advanced integration"
-    description="Choose the services your application owns and verify a Linux, Ethernet, or custom board integration."
-    href="../advanced/"
-  />
-</Cards>
-
-Use the [API reference](../reference/) while coding. When you need a specific
-feature, start with [provisioning](../provisioning/),
-[configuration](../configuration/), [scheduling](../scheduling/),
-[connection troubleshooting](../transports/), or [OTA and recovery](../lifecycle/).
+Use the [API reference](../reference/) for method signatures, [connection guide](../transports/)
+for troubleshooting and [device lifecycle guide](../lifecycle/) for updates and recovery.
