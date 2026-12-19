@@ -116,18 +116,23 @@ Link فیزیکی، دریافت IP، آماده بودن TLS، برقرار ش�
 جایگزین کنید. پایهٔ خروجی نباید از پایه‌های رزروشدهٔ RMII باشد:
 
 ```cpp
+#define FLOVA_DEVICE_TEMPLATE_ID "your-published-template-uuid"
+#define FLOVA_CLOUD_HOST "api.flova-cloud.xyz"
 #include <FlovaEsp32Ethernet.h>
 
 FlovaEsp32Ethernet device;  // Defaults; check them against the board schematic.
 ```
 
-در کنسول دستگاه Ethernet مستقیم بسازید. شناسهٔ قالب، توکن کارخانهٔ مختص
-دستگاه و نشانی Link را در تنظیمات Build خصوصی وارد کنید:
-`FLOVA_DEVICE_TEMPLATE_ID`، `FLOVA_DEVICE_PROVISION_TOKEN` و
-`FLOVA_DEVICE_LINK_URL`. توکن در فایل Firmware قرار می‌گیرد؛ آن را به‌عنوان
-نسخهٔ عمومی توزیع نکنید. بررسی `begin()` و حلقهٔ `run()` را نگه دارید.
-دستگاه را به شبکهٔ دارای DHCP وصل و با کد آن فعال کنید. به‌ترتیب اتصال
-سیمی، نشانی IP، آنلاین شدن و دریافت نخستین گزارش را بررسی کنید.
+نام میزبان API را بدون پروتکل وارد کنید؛ مقدار پیش‌فرض ندارد. پیش از استفاده
+از ADC، I2S یا رادیو، `begin()` را اجرا کنید و `run()` را در حلقه نگه دارید.
+پس از شروع موفق، خروجی `device.enrollmentFingerprint()` را از طریق سریال
+بخوانید و هنگام ساخت دستگاه در کنسول در قالب Ethernet ثبت کنید.
+برای هر برد فقط یک بار این کار را انجام دهید. پاک کردن NVS اثر انگشت را تغییر می‌دهد.
+
+کد QR فعال‌سازی را پیش یا پس از اتصال کابل به شبکهٔ دارای DHCP در Flova App
+اسکن کنید. SDK نشانی Device Link را از طریق HTTPS دریافت و اطلاعات اتصال را
+در NVS ذخیره می‌کند. روش قدیمی با `FLOVA_DEVICE_PROVISION_TOKEN` و
+`FLOVA_DEVICE_LINK_URL` همچنان پشتیبانی می‌شود.
 
 ## Bluetooth و مسیرهای دیگر Provisioning
 

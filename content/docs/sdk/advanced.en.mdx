@@ -110,19 +110,23 @@ In the [first sketch](../first-sketch/), replace the SDK include and device
 declaration with the following. Use a free output pin, not an RMII pin:
 
 ```cpp
+#define FLOVA_DEVICE_TEMPLATE_ID "your-published-template-uuid"
+#define FLOVA_CLOUD_HOST "api.flova-cloud.xyz"
 #include <FlovaEsp32Ethernet.h>
 
 FlovaEsp32Ethernet device;  // Defaults; check them against the board schematic.
 ```
 
-Create a direct Ethernet device in Console. Supply the template ID, per-device
-factory token, and deployment Link URL as private build definitions
-(`FLOVA_DEVICE_TEMPLATE_ID`, `FLOVA_DEVICE_PROVISION_TOKEN`, and
-`FLOVA_DEVICE_LINK_URL`). These are build inputs, not shared constants; the
-token is in the resulting image, so do not distribute it as generic firmware.
-Keep the existing `begin()` check and `run()` loop. Connect to a DHCP network,
-claim the device with its activation code, and check in order: physical link,
-IP address, Flova online status, then the first datastream report.
+The host is a bare API hostname with no SDK default. Call `begin()` before
+using the ADC, I2S or radio, and keep calling `run()`. After a successful
+start, print `device.enrollmentFingerprint()` over serial. When creating the
+device in Console, enter this fingerprint under its published Ethernet
+template. Register each board once; the firmware image can be shared.
+
+Scan the activation QR in Flova App, before or after connecting the board to
+Ethernet with DHCP. The SDK discovers Device Link over HTTPS and stores runtime
+credentials in NVS. Erasing NVS changes the fingerprint. Legacy firmware can
+still use `FLOVA_DEVICE_PROVISION_TOKEN` with `FLOVA_DEVICE_LINK_URL` instead.
 
 ## Application-owned provisioning
 
