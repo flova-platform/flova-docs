@@ -50,7 +50,7 @@ On ESP32, you can let users choose Bluetooth or a Wi-Fi hotspot during setup. Th
 #include <FlovaEsp32Ble.h>
 ```
 
-Use `FlovaEsp32Ble` for this configuration. An unclaimed board advertises both options and closes both as soon as it accepts a handoff. Choose Bluetooth if you want to pair the phone for nearby control. Joining the hotspot alone won’t pair it. Set `FLOVA_SETUP_PASSWORD` to protect the hotspot.
+Use `FlovaEsp32Ble` for this configuration. An unclaimed board advertises both options and closes both as soon as it accepts a handoff. Set `FLOVA_SETUP_PASSWORD` to protect the hotspot.
 
 For SoftAP-only sketches, enable just `FLOVA_ENABLE_SOFTAP` and include `<FlovaSDK.h>` instead. Use 1–22 UTF-8 bytes for
 the Bluetooth name and 1–13 for SoftAP. The SDK reserves space for
@@ -67,7 +67,7 @@ names. Omitting a setting preserves the original advertising format.
 
 Publish a Bluetooth template and create a device to get its activation QR code. If you use the Bluetooth LED example, name the Boolean datastream `LED`.
 
-Set `FLOVA_ENABLE_BLE_PROVISIONING=1` so a phone can pair with a new board. For nearby control, also set `FLOVA_ENABLE_BLE_CONTROL=1` and enable nearby access for up to four read/write state controls on the device card. The control flag alone can’t pair a new phone with an unclaimed board.
+Set `FLOVA_ENABLE_BLE_PROVISIONING=1` so a phone can pair with a new board and send Wi-Fi credentials over Bluetooth.
 
 Upload the same firmware to each board with Console IDE, PlatformIO or Arduino IDE. Call `device.run()` in the main loop.
 
@@ -89,8 +89,6 @@ device.begin(-1, allowSetup);
 ```
 
 The first argument is an optional active-high status LED pin. Omit it or pass `-1` to manage indicators yourself. `device.begin(2)` uses GPIO 2 for slow blinking while waiting, fast blinking while joining Wi-Fi, and three flashes on failure. After setup the application controls it.
-
-On a replacement phone, sign in online once to sync Bluetooth access. For nearby control while the board stays connected to Flova, build the SDK’s `esp32-local-control` PlatformIO environment. It uses NimBLE-Arduino 1.4.3 for local commands and keeps the existing encrypted setup flow. Profiles without `FLOVA_NIMBLE_CONTROL` only start nearby control after the board has been offline for 15 seconds.
 
 Before transferring an enrolled board, complete a factory reset while connected and wait for device confirmation. An offline board cannot immediately revoke previously granted access. Already paired boards retain their credentials when firmware is updated.
 

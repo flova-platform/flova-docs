@@ -28,7 +28,6 @@ All four features default to **off** in SDK versions with `FlovaFeatures.h`. Def
 | `FLOVA_ENABLE_SOFTAP`           | Wi-Fi setup and recovery                            | Wi-Fi setup and recovery           |
 | `FLOVA_ENABLE_OTA`              | Firmware updates with a compatible partition layout | Staged copy, no automatic rollback |
 | `FLOVA_ENABLE_BLE_PROVISIONING` | Bluetooth setup with `FlovaEsp32Ble`                | Unsupported                        |
-| `FLOVA_ENABLE_BLE_CONTROL`      | Nearby control with a paired identity               | Unsupported                        |
 
 When upgrading, explicitly enable the [setup method](../provisioning/) needed by fresh devices. Saved Wi-Fi credentials still work without a hotspot. Disabling setup does not disable datastreams, telemetry or cloud control. For [OTA](../lifecycle/#ota), check the target and boot layout before rollout.
 
