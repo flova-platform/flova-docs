@@ -3,7 +3,9 @@ title: "Devices"
 description: "Create devices, issue activation QR codes, inspect status, and manage access."
 ---
 
-Console gives you two device views. **Devices** lists the workspace's devices. A template's **Devices** page filters that list to devices connected to one template. The device is still a workspace resource; the template supplies its channel and firmware configuration.
+**Devices** lists the workspace's devices. A template's **Devices** page filters that list to devices connected to one template. The device is still a workspace resource; the template supplies its channel and firmware configuration.
+
+Open **Devices → Map** to find devices by position. See [Device maps](../maps/) to set a fixed pin, select a GPS datastream or inspect a recent trail.
 
 ## Create a device
 
@@ -33,14 +35,14 @@ Open **Device batch list** from the workspace Devices page to review previous ba
 
 The device list shows the template, current state, and latest connection information. Common states include:
 
-| State | Meaning |
-| --- | --- |
-| Online | A recent presence signal is available. |
-| Offline | The device is not currently reporting presence. |
-| Connecting or provisioning | Setup or runtime connection is still in progress. |
-| Error | The device reported a problem that needs attention. |
-| Disabled | Console has disabled device operations. |
-| Archived | The device is outside the active list. |
+| State                      | Meaning                                             |
+| -------------------------- | --------------------------------------------------- |
+| Online                     | A recent presence signal is available.              |
+| Offline                    | The device is not currently reporting presence.     |
+| Connecting or provisioning | Setup or runtime connection is still in progress.   |
+| Error                      | The device reported a problem that needs attention. |
+| Disabled                   | Console has disabled device operations.             |
+| Archived                   | The device is outside the active list.              |
 
 Open a device to inspect its reported and desired channel values, sync status, identifiers, firmware information, and timeline. **Last connection** describes presence only. It does not confirm that every channel has reported telemetry.
 

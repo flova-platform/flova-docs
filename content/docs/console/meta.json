@@ -3,5 +3,20 @@
   "description": "Manage devices and data.",
   "icon": "Settings2",
   "root": true,
-  "pages": ["overview", "quickstart", "templates", "datastreams", "automations", "devices", "monitor", "ota", "workspace", "developers", "flovaai", "billing", "support"]
+  "pages": [
+    "overview",
+    "quickstart",
+    "templates",
+    "datastreams",
+    "automations",
+    "devices",
+    "maps",
+    "monitor",
+    "ota",
+    "workspace",
+    "developers",
+    "flovaai",
+    "billing",
+    "support"
+  ]
 }

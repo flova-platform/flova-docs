@@ -89,6 +89,12 @@ auto relayHandle = device.datastream<bool>("relay"); // ESP or portable Device
 
 Use `stream<T>()` on both ESP and Linux. Check [`valid()`](#typed-handle-inspection) to catch registration failures.
 
+### `FLOVA_LOCATION`
+
+`auto location = FLOVA_LOCATION(device, "GPS");` registers one `flova::Text` stream in Sample mode. Match the key to a read-only **Location** datastream in Console. Register it before `device.begin()` and check `location.valid()` for local registration errors.
+
+`location.report(latitude, longitude)` returns a [`WriteResult`](#writeresult). Pass decimal degrees, latitude first (−90 to 90), then longitude (−180 to 180). The SDK rejects non-finite or out-of-range inputs with `invalid_location` before rounding to six decimal places. An offline report returns `offline`. See [Device maps](../../console/maps/) for setup and a working example.
+
 ### `FLOVA_WRITE`
 
 `FLOVA_WRITE(relay, value)` calls `relay.write(value)` and returns a [`WriteResult`](#writeresult). It validates the value and calls the hardware handler synchronously with local-logic origin. A rejection leaves authoritative state unchanged; a value already applied can return `NoChange` without calling the handler. Sample and Event streams do not accept writes.

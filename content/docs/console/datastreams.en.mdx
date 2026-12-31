@@ -19,15 +19,17 @@ The technical key is the stable identifier used by firmware, Studio, automations
 
 ## Choose the value and access
 
-| Field         | Options                                        | Use it for                                |
-| ------------- | ---------------------------------------------- | ----------------------------------------- |
-| Value type    | Boolean, number, text, structured object       | The shape of the value sent or stored     |
-| Exchange mode | Read only, write only, read and write          | Which side can report or change the value |
-| Unit          | A short label such as `°C` or `%`              | Display and query context                 |
-| Stream kind   | Telemetry, state, command, event, or RGB color | What the stream represents                |
-| Safe value    | The value used by the device safety behavior   | A safe output when the device needs one   |
+| Field         | Options                                            | Use it for                                |
+| ------------- | -------------------------------------------------- | ----------------------------------------- |
+| Value type    | Boolean, number, text, structured object, Location | The shape of the value sent or stored     |
+| Exchange mode | Read only, write only, read and write              | Which side can report or change the value |
+| Unit          | A short label such as `°C` or `%`                  | Display and query context                 |
+| Stream kind   | Telemetry, state, command, event, or RGB color     | What the stream represents                |
+| Safe value    | The value used by the device safety behavior       | A safe output when the device needs one   |
 
 Use **Read only** for a sensor that reports data. Use **Write only** for a command that the device accepts. Use **Read and write** when the device reports its current state and Flova can send a new state.
+
+Choose **Location** to report latitude and longitude together. See [Device maps](../maps) to connect the stream to a device and check its first fix.
 
 For writable channels, you can enable scheduling in the web application. This lets an end user schedule a value or command for a later time.
 

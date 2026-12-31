@@ -12,19 +12,20 @@ Inspector.
 | ---------- | ------------------------------------------------------------------------------ | ----------------------------------------------------- |
 | Layout     | Area, Stack, Grid, Repeater                                                    | Grouping content and repeatable structure.            |
 | Content    | Text, Icon, Image, HTML Widget                                                 | Labels, images, icons, and custom presentation.       |
-| Data       | Gauge, Chart, Table, Alarm list                                                | Current values, history, query results, and alarms.   |
+| Data       | Gauge, Chart, Table, Alarm list, Map                                           | Current values, history, query results, and alarms.   |
 | Input      | Toggle, Slider, Color, Countdown, Select, Number, Duration, Text Input, Button | User input and device commands.                       |
 | Navigation | Navigation                                                                     | Moving between pages or opening a navigation surface. |
 | Overlay    | Sheet, Drawer                                                                  | Content above the current page.                       |
 
-| Widget     | Good starting point              | Common requirement                              |
-| ---------- | -------------------------------- | ----------------------------------------------- |
-| Gauge      | Current numeric or boolean value | A compatible binding and useful range.          |
-| Chart      | Telemetry over a time range      | One or more series and a supported source.      |
-| Table      | Query results                    | A saved FlovaQL query and column configuration. |
-| Alarm list | Device alarms and events         | Scope and display options.                      |
-| Text       | Title, label, or description     | Text content and optional binding.              |
-| Image      | Product or device imagery        | An uploaded asset or supported URL.             |
+| Widget                    | Good starting point              | Common requirement                                |
+| ------------------------- | -------------------------------- | ------------------------------------------------- |
+| Gauge                     | Current numeric or boolean value | A compatible binding and useful range.            |
+| Chart                     | Telemetry over a time range      | One or more series and a supported source.        |
+| Table                     | Query results                    | A saved FlovaQL query and column configuration.   |
+| [Map](../../console/maps) | Device positions or GPS trails   | Device sources or a saved query with coordinates. |
+| Alarm list                | Device alarms and events         | Scope and display options.                        |
+| Text                      | Title, label, or description     | Text content and optional binding.                |
+| Image                     | Product or device imagery        | An uploaded asset or supported URL.               |
 
 Match input widgets to the datastream. Use Toggle for boolean values, Slider
 or Number Control for numbers, Select for enums, Color for RGB commands,

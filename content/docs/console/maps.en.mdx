@@ -1,0 +1,88 @@
+---
+title: "Device maps"
+description: "Set a fixed pin or report GPS fixes, inspect a fleet, and show positions and trails in Studio and Flova App."
+---
+
+Use a **fixed pin** for a stationary device, such as a weather station. Use a **GPS datastream** for a moving device or when you need a trail. Each device has its own position source, even when several devices share a template.
+
+## Set a fixed pin
+
+In [Console](https://console.flova.ir/devices), open the device and find **Location**. Choose **Fixed pin** under **Position source**. If the controls are missing, ask someone with device management access to set the position. Place the pin on the map or enter latitude and longitude, then select **Save location**. A fixed pin needs no firmware changes and produces no telemetry or trail.
+
+To remove either kind of position, choose **No location** and then **Clear location**. This clears the map source. It does not stop firmware reports or delete stored telemetry.
+
+## Connect a GPS receiver
+
+1. In the template's [Datastreams](../datastreams), add a datastream with the key `GPS` and value type **Location**. This creates read-only telemetry. A plain text stream named `GPS` doesn't qualify.
+2. Publish the template version and make sure the device uses it. If the stream is missing from the location picker, check the device's applied version first.
+3. Open the device's **Location** section. Choose **GPS datastream**, select the stream, and choose **Save location**.
+4. Send a valid fix from the connected device. Check the coordinates and report time in **Location**.
+
+### Report a fix with FlovaSDK
+
+Register the [location handle](../../sdk/reference/#flova_location) before `client.begin()`. Keep calling `client.run()` in your loop. When `client.ready()` is true and the receiver has a new valid fix, call `reportPosition`.
+
+```cpp
+auto location = FLOVA_LOCATION(client, "GPS");
+
+bool reportPosition(double latitude, double longitude) {
+  return location.report(latitude, longitude).accepted();
+}
+```
+
+For example, `reportPosition(51.507351, -0.127758)` submits one text sample, `51.507351,-0.127758`. The [ESP32 and ESP8266 example](https://github.com/flova-platform/flova-sdk/tree/main/examples/location) repeats this position every 30 seconds while connected. You can check the report time without a GPS receiver. Replace the constant coordinates with real fixes to see movement.
+
+- Use finite WGS84 coordinates in decimal degrees. Enter latitude from −90 to 90, then longitude from −180 to 180, inclusive. Use negative values for south and west.
+- The SDK rounds to six decimal places. For other clients, send one `latitude,longitude` string of up to 64 bytes. Use a period for decimals and a single comma between coordinates. Spaces and scientific notation are invalid.
+- Skip a missing fix. `0,0` is a real position. Invalid fixes do not replace the last valid one. The SDK rejects offline reports. After `accepted()` returns true, check the report time in Console to confirm delivery.
+
+## Inspect the fleet in Console
+
+Open **Devices → Map**. Search by name or filter by template, connectivity or position source. Select a cluster to see nearby devices, then select a marker or list entry for details. **Fit all** brings the visible devices back into view. Use **Unlocated** to find devices without a usable position.
+
+**Online** describes connectivity. **Stale GPS** means the last fix is more than 15 minutes old by default. An online device can have a stale fix, and an offline device can still show its last position.
+
+For a GPS device, select **Show trail** and choose `1h`, `6h`, `24h` or `7d`. A trail needs at least two reports in the selected range. A line connects reported positions; it doesn't establish the route taken between them.
+
+## Plot telemetry with FlovaQL
+
+In [FlovaQL](https://console.flova.ir/flovaql), run this query for up to 1,000 recent fixes across devices in the last day. Replace `GPS` with your exact key.
+
+```sql
+SELECT time, device_id, latitude, longitude
+FROM telemetry
+WHERE datastream.key = 'GPS' AND time > now() - 24h
+ORDER BY time DESC
+LIMIT 1000
+```
+
+Open **Map** in the results. Use **Points** for individual fixes or **Trail** for movement. Check **Columns** if automatic detection misses a field. Map the two numeric coordinates separately, `time` to **Timestamp** and `device_id` to **Device ID** so different devices don't share a trail.
+
+The map skips rows with missing, nonnumeric or out-of-range coordinates. In **Trail** mode, it also skips rows with invalid timestamps or missing device IDs when those columns are mapped. If the coordinates are empty, check that the key belongs to a **Location** datastream.
+
+For one fix per reporting device in the time window, start with **Latest fleet locations**. Save the query to reuse it in Studio. Fixed pins are device settings, so use device sources to include them.
+
+## Add a map in Studio
+
+Choose a [Map widget](../../studio/widgets/) based on what you want the dashboard to show.
+
+- **Device Map** shows the current device or one selected source.
+- **Fleet Map** shows the dashboard's selected device sources, up to 50. It does not automatically include every device in Console.
+- **Location History** shows a GPS trail over a selected time range.
+
+In Simple, start with **Device Map** for a single device. In Advanced, add **Map** and choose the variant and sources in the Inspector.
+
+For a saved FlovaQL query, map numeric latitude and longitude columns. For a trail, include a timestamp and use a string or UUID device ID to separate devices. A text label and a numeric value are optional. If you rename a column, update the mapping. The query's time filter and row limit determine which fixes are available.
+
+Check Preview with the intended device sources before publishing. Dashboards with maps require renderer version 10 or later.
+
+## Show a map in Flova App
+
+In Console, open the template's device card, select **Details** and enable **Location map**. Publish and apply the template version. In [Flova App](../../app/devices), open the device sheet and tap the map to expand it. **View history** shows the last 24 hours for GPS devices only. App rooms and personal locations organize devices separately from map positions.
+
+## Privacy and limits
+
+- Viewing a device doesn't require the phone's location. Check who can access the device and dashboard before sharing a map. A saved query doesn't grant additional device access.
+- The default basemap uses [OpenFreeMap](https://openfreemap.org/privacy/). Tile requests reveal the area being viewed. Device markers and trails are drawn locally. If tiles fail to load, use the Console list and position details to check coordinates.
+- Each complete fix counts as one telemetry reading. Plan retention applies. Device history shows up to 1,000 representative reports per trail, including the first and last. **Sampled** in Console or **Reduced detail** in the App means the map displays fewer points. The stored readings are unchanged.
+- FlovaQL’s row limit applies to the whole result. Narrow the time range or filter by device for more detail.
